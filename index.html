@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -115,22 +114,64 @@ flex:1;
 overflow-y:auto;
 }
 
-.history-item{
-padding:12px;
+.history-row{
+display:flex;
+align-items:center;
+gap:4px;
+margin-bottom:4px;
 border-radius:9px;
+}
+
+.history-item{
+flex:1;
+min-width:0;
+width:0;
+padding:12px;
+border:0;
+border-radius:9px;
+background:transparent;
 color:var(--muted);
 cursor:pointer;
 font-size:13px;
+text-align:left;
 white-space:nowrap;
 overflow:hidden;
 text-overflow:ellipsis;
-margin-bottom:4px;
 }
 
 .history-item:hover,
 .history-item.active{
 background:var(--panel2);
 color:var(--text);
+}
+
+.delete-chat-button{
+flex-shrink:0;
+width:36px;
+height:36px;
+border:1px solid transparent;
+border-radius:8px;
+background:transparent;
+color:var(--muted);
+cursor:pointer;
+font-size:15px;
+opacity:.45;
+transition:.2s;
+}
+
+.history-row:hover .delete-chat-button,
+.delete-chat-button:focus{
+opacity:1;
+}
+
+.delete-chat-button:hover{
+color:#ff6b81;
+background:rgba(255,80,110,.10);
+border-color:rgba(255,80,110,.20);
+}
+
+@media(max-width:750px){
+.delete-chat-button{opacity:.8;}
 }
 
 .sidebar-bottom{
@@ -793,6 +834,8 @@ explore();
 
 }
 
+/* RENDER RECENT CHATS WITH DELETE BUTTON */
+
 function renderHistory(){
 
 const history=document.getElementById("history");
@@ -801,21 +844,73 @@ history.innerHTML="";
 
 chats.forEach(chat=>{
 
-const item=document.createElement("div");
+const row=document.createElement("div");
+row.className="history-row";
 
+const item=document.createElement("button");
+item.type="button";
 item.className="history-item"+(chat.id===currentChat?" active":"");
-
 item.textContent=chat.title;
-
 item.title=chat.title;
-
 item.onclick=()=>loadChat(chat.id);
 
-history.appendChild(item);
+const deleteButton=document.createElement("button");
+deleteButton.type="button";
+deleteButton.className="delete-chat-button";
+deleteButton.textContent="🗑️";
+deleteButton.title="Delete this chat";
+deleteButton.setAttribute("aria-label","Delete chat: "+chat.title);
+
+deleteButton.onclick=(event)=>{
+event.stopPropagation();
+deleteChat(chat.id);
+};
+
+row.appendChild(item);
+row.appendChild(deleteButton);
+
+history.appendChild(row);
 
 });
 
 }
+
+/* DELETE CHAT */
+
+function deleteChat(id){
+
+const chat=chats.find(c=>c.id===id);
+
+if(!chat)return;
+
+if(busy && id===currentChat){
+alert("Please wait until MR.ZEDD finishes responding before deleting this chat.");
+return;
+}
+
+const confirmed=confirm('Delete "'+chat.title+'" from Recent Chats?');
+
+if(!confirmed)return;
+
+chats=chats.filter(c=>c.id!==id);
+
+if(currentChat===id){
+
+currentChat=null;
+
+messages.innerHTML="";
+question.value="";
+
+welcome.style.display="block";
+
+}
+
+saveChats();
+renderHistory();
+
+}
+
+/* LOAD CHAT */
 
 function loadChat(id){
 
@@ -838,6 +933,8 @@ scrollBottom();
 closeSidebar();
 
 }
+
+/* ADD MESSAGE */
 
 function addMessage(role,text){
 
