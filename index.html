@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR.ZEDD - AI Workspace</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<style>
+:root{
+--bg:#0d0b14;--sidebar:#110e1b;--panel:#171323;
+--panel2:#201a30;--text:#f5f1ff;--muted:#9b91ad;
+--border:#302640;--accent:#a855f7;--accent2:#7138df;
+--user:#382052;--shadow:rgba(0,0,0,.25);
+}
+body.light{
+--bg:#f6f3fb;--sidebar:#fff;--panel:#fff;
+--panel2:#f0eafa;--text:#21172e;--muted:#776b85;
+--border:#e5dced;--accent:#9333ea;--accent2:#7138df;
+--user:#eee1ff;--shadow:rgba(60,30,80,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;height:100vh;overflow:hidden;transition:.25s}
+.app{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:270px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:22px 15px;flex-shrink:0}
+.logo{font-size:25px;font-weight:800;letter-spacing:2px;margin:5px 10px 30px}
+.logo span{color:var(--accent)}
+.new-chat{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:14px;border-radius:12px;cursor:pointer;font-size:14px;text-align:left}
+.new-chat:hover{border-color:var(--accent);background:var(--panel2)}
+.history-title{color:var(--muted);font-size:11px;letter-spacing:2px;margin:30px 10px 12px}
+.history{flex:1;overflow-y:auto}
+.history-item{padding:12px;border-radius:9px;color:var(--muted);cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.history-item:hover,.history-item.active{background:var(--panel2);color:var(--text)}
+.sidebar-bottom{border-top:1px solid var(--border);padding-top:16px;margin-top:15px}
+.theme-button{width:100%;padding:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:10px;cursor:pointer;text-align:left}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:70px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;flex-shrink:0;gap:10px}
+.top-title{font-size:15px;font-weight:600}
+.top-actions{display:flex;align-items:center;gap:15px}
+.status{font-size:12px;color:#36d399}
+.about-button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;font-size:13px}
+.about-button:hover{border-color:var(--accent);color:var(--accent)}
+.chat-area{flex:1;overflow-y:auto;padding:35px 8%;scroll-behavior:smooth}
+.welcome{max-width:750px;margin:12vh auto 30px;text-align:center}
+.welcome h1{font-size:42px;margin-bottom:15px;letter-spacing:-1px}
+.gradient{background:linear-gradient(90deg,#c084fc,#8b5cf6,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:var(--muted);font-size:15px;line-height:1.8}
+.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:650px;margin:35px auto}
+.suggestion{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px;color:var(--text);text-align:left;cursor:pointer;line-height:1.5;transition:.2s}
+.suggestion:hover{border-color:var(--accent);transform:translateY(-2px)}
+.suggestion strong{display:block;margin-bottom:6px;font-size:14px}
+.suggestion small{color:var(--muted);font-size:12px}
+
+/* CHAT */
+.messages{max-width:850px;margin:auto}
+.message{margin-bottom:30px;display:flex;flex-direction:column;gap:10px}
+.message-label{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:1px}
+.message-content{line-height:1.8;font-size:15px;overflow-wrap:anywhere}
+.user-message .message-content{background:var(--user);border:1px solid var(--border);padding:15px 19px;border-radius:15px;align-self:flex-end;max-width:85%;white-space:pre-wrap}
+.ai-message .message-content{color:var(--text)}
+.message-content h1,.message-content h2,.message-content h3{margin:22px 0 12px;line-height:1.4}
+.message-content p{margin:12px 0}
+.message-content ul,.message-content ol{padding-left:25px;margin:12px 0}
+.message-content li{margin:7px 0}
+.message-content pre{background:#100d18;color:#eee;padding:18px;border-radius:12px;overflow-x:auto;margin:15px 0}
+.message-content code{background:var(--panel2);padding:3px 6px;border-radius:5px;font-size:.9em}
+.message-content pre code{background:transparent;padding:0}
+.message-content blockquote{border-left:3px solid var(--accent);padding-left:15px;color:var(--muted);margin:15px 0}
+.message-content table{border-collapse:collapse;width:100%;margin:15px 0;display:block;overflow-x:auto}
+.message-content th,.message-content td{border:1px solid var(--border);padding:10px;text-align:left}
+.message-content th{background:var(--panel2)}
+.message-content a{color:var(--accent)}
+.thinking{color:var(--muted);font-size:14px;animation:pulse 1.3s infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+/* INPUT */
+.input-section{padding:15px 8% 22px;background:var(--bg);flex-shrink:0}
+.input-wrap{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:12px 14px;box-shadow:0 8px 35px var(--shadow)}
+.input-wrap:focus-within{border-color:var(--accent)}
+textarea{width:100%;min-height:45px;max-height:180px;resize:none;border:none;outline:none;background:transparent;color:var(--text);font-size:15px;font-family:inherit;padding:8px}
+textarea::placeholder{color:var(--muted)}
+.input-bottom{display:flex;align-items:center;justify-content:space-between;padding:5px}
+.hint{color:var(--muted);font-size:11px}
+.send-button{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:white;padding:11px 20px;border-radius:10px;font-weight:bold;cursor:pointer}
+.send-button:disabled{opacity:.5;cursor:not-allowed}
+.footer-note{text-align:center;color:var(--muted);font-size:11px;margin-top:12px}
+
+/* ABOUT PAGE */
+.about-page{flex:1;overflow-y:auto;padding:45px 20px;display:none}
+.about-container{max-width:650px;margin:0 auto}
+.about-heading{text-align:center;margin-bottom:30px}
+.about-heading h1{font-size:34px;margin-bottom:10px}
+.about-heading p{color:var(--muted);font-size:14px}
+.profile-card{background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:35px;box-shadow:0 15px 45px var(--shadow)}
+.photo-area{text-align:center;margin-bottom:30px}
+.profile-photo{width:160px;height:160px;border-radius:50%;border:3px solid var(--accent);background-color:var(--panel2);background-repeat:no-repeat;display:block;margin:0 auto 15px}
+.photo-placeholder{width:160px;height:160px;border-radius:50%;border:3px solid var(--accent);background:var(--panel2);display:flex;align-items:center;justify-content:center;margin:0 auto 15px;font-size:55px}
+.upload-button{display:inline-block;background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:10px 18px;border-radius:9px;cursor:pointer;font-size:13px}
+.upload-button:hover{border-color:var(--accent)}
+#photoInput{display:none}
+.photo-controls{margin-top:25px;text-align:left;background:var(--panel2);padding:18px;border-radius:12px}
+.photo-controls label{display:block;font-size:12px;color:var(--muted);margin:13px 0 7px}
+.photo-controls input{width:100%;accent-color:var(--accent);cursor:pointer}
+.control-heading{font-size:13px;font-weight:bold;margin-bottom:10px}
+.profile-field{margin-bottom:22px}
+.profile-field label{display:block;color:var(--muted);font-size:12px;letter-spacing:1px;margin-bottom:9px}
+.profile-field input{width:100%;padding:14px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;outline:none;font-size:15px}
+.profile-field input:focus{border-color:var(--accent)}
+.save-status{text-align:center;color:#36d399;font-size:12px;margin-top:20px}
+.back-button{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:11px 18px;border-radius:10px;cursor:pointer;margin-bottom:22px}
+.back-button:hover{border-color:var(--accent)}
+
+@media(max-width:750px){
+.sidebar{width:65px;padding:15px 7px}
+.logo{font-size:17px;margin:10px 0 25px;text-align:center}
+.new-chat{font-size:0;text-align:center;padding:13px 4px}
+.new-chat::after{content:"+";font-size:22px}
+.history-title,.history,.theme-button .theme-text{display:none}
+.theme-button{text-align:center;padding:12px 4px}
+.topbar{padding:0 12px}
+.top-title{font-size:12px}
+.top-actions{gap:7px}
+.about-button{padding:9px;font-size:11px}
+.status{font-size:10px}
+.chat-area{padding:25px 15px}
+.input-section{padding:12px}
+.welcome{margin:10vh auto 25px}
+.welcome h1{font-size:30px}
+.suggestions{grid-template-columns:1fr}
+.about-page{padding:30px 12px}
+.profile-card{padding:22px 16px}
+.about-heading h1{font-size:28px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="logo">MR.<span>ZEDD</span></div>
+<button class="new-chat" onclick="newChat()">＋ &nbsp; New Chat</button>
+<div class="history-title">RECENT CHATS</div>
+<div class="history" id="history"></div>
+<div class="sidebar-bottom">
+<button class="theme-button" onclick="toggleTheme()">
+<span id="themeIcon">☀️</span>
+<span class="theme-text" id="themeText">Light Mode</span>
+</button>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div class="top-title" id="topTitle">AI WORKSPACE</div>
+<div class="top-actions">
+<div class="status">● AI READY</div>
+<button class="about-button" onclick="showAbout()">ⓘ About Me</button>
+</div>
+</header>
+
+<section class="chat-area" id="chatArea">
+<div class="welcome" id="welcome">
+<h1>Meet <span class="gradient">MR.ZEDD</span></h1>
+<p>Your intelligent AI workspace. Ask anything, explore ideas, solve problems and create something amazing.</p>
+<div class="suggestions">
+<button class="suggestion" onclick="usePrompt('Explain black holes in detail')"><strong>🌌 Explore Science</strong><small>Discover the mysteries of the universe.</small></button>
+<button class="suggestion" onclick="usePrompt('Create a complete website using HTML CSS and JavaScript')"><strong>💻 Build Something</strong><small>Create websites and write code.</small></button>
+<button class="suggestion" onclick="usePrompt('Make a study plan for learning programming')"><strong>🧠 Make a Plan</strong><small>Organize your goals and learning.</small></button>
+<button class="suggestion" onclick="usePrompt('Explain artificial intelligence with examples')"><strong>✨ Learn Anything</strong><small>Understand difficult topics easily.</small></button>
+</div>
+</div>
+<div class="messages" id="messages"></div>
+</section>
+
+<section class="about-page" id="aboutPage">
+<div class="about-container">
+<button class="back-button" onclick="showChat()">← Back to Chat</button>
+<div class="about-heading">
+<h1><span class="gradient">About Me</span></h1>
+<p>A little introduction about myself.</p>
+</div>
+<div class="profile-card">
+
+<div class="photo-area">
+<div id="photoDisplay" class="photo-placeholder">👤</div>
+<label class="upload-button" for="photoInput">📷 Upload My Picture</label>
+<input type="file" id="photoInput" accept="image/*">
+
+<div class="photo-controls">
+<div class="control-heading">⚙ Adjust Your Picture</div>
+
+<label for="photoZoom">Zoom In / Out</label>
+<input type="range" id="photoZoom" min="100" max="300" value="100">
+
+<label for="photoX">Move Left / Right</label>
+<input type="range" id="photoX" min="0" max="100" value="50">
+
+<label for="photoY">Move Up / Down</label>
+<input type="range" id="photoY" min="0" max="100" value="50">
+</div>
+</div>
+
+<div class="profile-field">
+<label>MY FULL NAME</label>
+<input id="myName" value="ZIA_UR_REHMAN" placeholder="Enter your name">
+</div>
+<div class="profile-field">
+<label>MY UNIVERSITY</label>
+<input id="myUniversity" value="MNS UET Multan" placeholder="Enter university name">
+</div>
+<div class="profile-field">
+<label>MY DEPARTMENT</label>
+<input id="myDepartment" value="BSAI Evening" placeholder="Enter department name">
+</div>
+<div class="save-status" id="saveStatus">✓ Your details are saved automatically</div>
+
+</div>
+</div>
+</section>
+
+<section class="input-section" id="inputSection">
+<div class="input-wrap">
+<textarea id="question" placeholder="Message MR.ZEDD..." rows="1"></textarea>
+<div class="input-bottom">
+<span class="hint">Enter to send · Shift + Enter for new line</span>
+<button class="send-button" id="sendButton" onclick="explore()">Send ↑</button>
+</div>
+</div>
+<div class="footer-note">MR.ZEDD can make mistakes. Verify important information.</div>
+</section>
+</main>
+</div>
+
+<script>
+let chats=JSON.parse(localStorage.getItem("zeddChats")||"[]");
+let currentChat=null;
+let busy=false;
+
+const question=document.getElementById("question");
+const messages=document.getElementById("messages");
+const welcome=document.getElementById("welcome");
+const chatArea=document.getElementById("chatArea");
+const sendButton=document.getElementById("sendButton");
+
+function toggleTheme(){
+document.body.classList.toggle("light");
+const light=document.body.classList.contains("light");
+localStorage.setItem("zeddTheme",light?"light":"dark");
+document.getElementById("themeIcon").textContent=light?"🌙":"☀️";
+document.getElementById("themeText").textContent=light?"Dark Mode":"Light Mode";
+}
+if(localStorage.getItem("zeddTheme")==="light"){
+document.body.classList.add("light");
+document.getElementById("themeIcon").textContent="🌙";
+document.getElementById("themeText").textContent="Dark Mode";
+}
+
+function showAbout(){
+document.getElementById("chatArea").style.display="none";
+document.getElementById("inputSection").style.display="none";
+document.getElementById("aboutPage").style.display="block";
+document.getElementById("topTitle").textContent="MY PROFILE";
+}
+function showChat(){
+document.getElementById("aboutPage").style.display="none";
+document.getElementById("chatArea").style.display="block";
+document.getElementById("inputSection").style.display="block";
+document.getElementById("topTitle").textContent="AI WORKSPACE";
+}
+
+function saveProfile(){
+const profile={
+name:document.getElementById("myName").value,
+university:document.getElementById("myUniversity").value,
+department:document.getElementById("myDepartment").value
+};
+localStorage.setItem("zeddProfile",JSON.stringify(profile));
+document.getElementById("saveStatus").textContent="✓ Saved automatically";
+}
+
+function loadProfile(){
+try{
+const p=JSON.parse(localStorage.getItem("zeddProfile")||"{}");
+if(p.name!==undefined)document.getElementById("myName").value=p.name;
+if(p.university!==undefined)document.getElementById("myUniversity").value=p.university;
+if(p.department!==undefined)document.getElementById("myDepartment").value=p.department;
+}catch(e){console.error(e);}
+}
+
+["myName","myUniversity","myDepartment"].forEach(id=>{
+document.getElementById(id).addEventListener("input",saveProfile);
+});
+loadProfile();
+
+/* PHOTO ADJUSTMENT */
+
+function applyPhotoAdjust(){
+const display=document.getElementById("photoDisplay");
+const zoom=document.getElementById("photoZoom").value;
+const x=document.getElementById("photoX").value;
+const y=document.getElementById("photoY").value;
+
+display.style.backgroundSize=zoom+"%";
+display.style.backgroundPosition=x+"% "+y+"%";
+
+localStorage.setItem("zeddPhotoZoom",zoom);
+localStorage.setItem("zeddPhotoX",x);
+localStorage.setItem("zeddPhotoY",y);
+}
+
+function showPhoto(src){
+const display=document.getElementById("photoDisplay");
+display.className="profile-photo";
+display.innerHTML="";
+display.style.backgroundImage=`url("${src}")`;
+applyPhotoAdjust();
+}
+
+document.getElementById("photoZoom").value=localStorage.getItem("zeddPhotoZoom")||100;
+document.getElementById("photoX").value=localStorage.getItem("zeddPhotoX")||50;
+document.getElementById("photoY").value=localStorage.getItem("zeddPhotoY")||50;
+
+["photoZoom","photoX","photoY"].forEach(id=>{
+document.getElementById(id).addEventListener("input",applyPhotoAdjust);
+});
+
+const savedPhoto=localStorage.getItem("zeddPhoto");
+if(savedPhoto)showPhoto(savedPhoto);
+
+document.getElementById("photoInput").addEventListener("change",function(){
+const file=this.files[0];
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+alert("Please select an image.");
+return;
+}
+
+const reader=new FileReader();
+
+reader.onload=function(e){
+const img=new Image();
+
+img.onload=function(){
+const canvas=document.createElement("canvas");
+const max=700;
+let w=img.width,h=img.height;
+
+if(w>h&&w>max){h=Math.round(h*max/w);w=max;}
+else if(h>max){w=Math.round(w*max/h);h=max;}
+
+canvas.width=w;
+canvas.height=h;
+canvas.getContext("2d").drawImage(img,0,0,w,h);
+
+const compressed=canvas.toDataURL("image/jpeg",0.78);
+
+try{
+localStorage.setItem("zeddPhoto",compressed);
+showPhoto(compressed);
+document.getElementById("saveStatus").textContent="✓ Picture saved automatically";
+}catch(err){
+alert("Image storage is full. Please choose a smaller picture.");
+}
+};
+img.src=e.target.result;
+};
+reader.readAsDataURL(file);
+});
+
+/* CHAT SYSTEM */
+
+function saveChats(){localStorage.setItem("zeddChats",JSON.stringify(chats));}
+
+function newChat(){
+currentChat=null;
+messages.innerHTML="";
+question.value="";
+welcome.style.display="block";
+renderHistory();
+showChat();
+question.focus();
+}
+
+function usePrompt(text){
+question.value=text;
+explore();
+}
+
+function renderHistory(){
+const history=document.getElementById("history");
+history.innerHTML="";
+
+chats.forEach(chat=>{
+const item=document.createElement("div");
+item.className="history-item"+(chat.id===currentChat?" active":"");
+item.textContent=chat.title;
+item.title=chat.title;
+item.onclick=()=>loadChat(chat.id);
+history.appendChild(item);
+});
+}
+
+function loadChat(id){
+const chat=chats.find(c=>c.id===id);
+if(!chat)return;
+
+currentChat=id;
+messages.innerHTML="";
+welcome.style.display="none";
+
+chat.messages.forEach(m=>addMessage(m.role,m.text));
+
+renderHistory();
+scrollBottom();
+showChat();
+}
+
+function addMessage(role,text){
+const box=document.createElement("div");
+box.className="message "+(role==="user"?"user-message":"ai-message");
+
+const label=document.createElement("div");
+label.className="message-label";
+label.textContent=role==="user"?"YOU":"✦ MR.ZEDD";
+
+const content=document.createElement("div");
+content.className="message-content";
+
+if(role==="user"){
+content.textContent=text;
+}else if(window.marked&&window.DOMPurify){
+content.innerHTML=DOMPurify.sanitize(marked.parse(text));
+}else{
+content.textContent=text;
+content.style.whiteSpace="pre-wrap";
+}
+
+box.appendChild(label);
+box.appendChild(content);
+messages.appendChild(box);
+
+return box;
+}
+
+function scrollBottom(){
+chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+async function explore(){
+const q=question.value.trim();
+if(!q||busy)return;
+
+busy=true;
+question.value="";
+question.style.height="45px";
+welcome.style.display="none";
+
+if(!currentChat){
+currentChat=Date.now();
+chats.unshift({
+id:currentChat,
+title:q.length>35?q.slice(0,35)+"...":q,
+messages:[]
+});
+}
+
+const chat=chats.find(c=>c.id===currentChat);
+chat.messages.push({role:"user",text:q});
+addMessage("user",q);
+
+const thinking=addMessage("ai","MR.ZEDD is thinking...");
+thinking.querySelector(".message-content").className="message-content thinking";
+
+sendButton.disabled=true;
+sendButton.textContent="Thinking...";
+renderHistory();
+scrollBottom();
+
+try{
+const res=await fetch("http://localhost:3000/ask",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:q})
+});
+
+const data=await res.json();
+
+if(!res.ok)throw new Error(data.error||"AI response failed.");
+
+const reply=data.reply||"No response received.";
+const content=thinking.querySelector(".message-content");
+content.className="message-content";
+
+if(window.marked&&window.DOMPurify){
+content.innerHTML=DOMPurify.sanitize(marked.parse(reply));
+}else{
+content.textContent=reply;
+}
+
+chat.messages.push({role:"ai",text:reply});
+
+}catch(error){
+console.error(error);
+const errorText="Error: "+error.message+"\n\nPlease check your MR.ZEDD server and Gemini API.";
+thinking.querySelector(".message-content").className="message-content";
+thinking.querySelector(".message-content").textContent=errorText;
+chat.messages.push({role:"ai",text:errorText});
+
+}finally{
+busy=false;
+sendButton.disabled=false;
+sendButton.textContent="Send ↑";
+saveChats();
+renderHistory();
+scrollBottom();
+}
+}
+
+question.addEventListener("keydown",function(e){
+if(e.key==="Enter"&&!e.shiftKey){
+e.preventDefault();
+explore();
+}
+});
+
+question.addEventListener("input",function(){
+this.style.height="45px";
+this.style.height=Math.min(this.scrollHeight,180)+"px";
+});
+
+renderHistory();
+</script>
+</body>
+</html>
