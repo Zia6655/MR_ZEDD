@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MR.ZEDD - AI Workspace</title>
 
+<!-- URDU FONT: SIMPLE AND READABLE -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
@@ -63,6 +68,43 @@ button, textarea {
 
 button {
     transition: .2s ease;
+}
+
+/* AUTOMATIC URDU FONT */
+.urdu-text,
+.urdu-text * {
+    font-family: "Noto Sans Arabic", Arial, sans-serif !important;
+}
+
+.urdu-text {
+    direction: rtl;
+    text-align: right;
+    line-height: 2;
+}
+
+.urdu-text ul,
+.urdu-text ol {
+    padding-left: 0;
+    padding-right: 25px;
+}
+
+.urdu-text blockquote {
+    border-left: 0;
+    border-right: 3px solid var(--accent);
+    padding-left: 0;
+    padding-right: 15px;
+}
+
+.urdu-text th,
+.urdu-text td {
+    text-align: right;
+}
+
+.urdu-text pre,
+.urdu-text code {
+    direction: ltr;
+    text-align: left;
+    font-family: Consolas, monospace !important;
 }
 
 .app {
@@ -1362,6 +1404,39 @@ const chatArea = document.getElementById("chatArea");
 const sendButton = document.getElementById("sendButton");
 
 
+/* AUTOMATIC URDU LANGUAGE DETECTION */
+
+function containsUrdu(text) {
+
+    // Detect Urdu/Arabic-script characters.
+    // This does not affect English or Roman Urdu.
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(
+        String(text || "")
+    );
+}
+
+
+function applyLanguageFormatting(element, text) {
+
+    if (!element) return;
+
+    if (containsUrdu(text)) {
+
+        element.classList.add("urdu-text");
+
+        element.setAttribute("lang", "ur");
+        element.setAttribute("dir", "rtl");
+
+    } else {
+
+        element.classList.remove("urdu-text");
+
+        element.removeAttribute("lang");
+        element.setAttribute("dir", "auto");
+    }
+}
+
+
 /* API CONNECTION */
 
 async function api(path, options = {}) {
@@ -2265,6 +2340,9 @@ function addMessage(role, text) {
         content.style.whiteSpace = "pre-wrap";
     }
 
+    // Automatically apply Urdu font and RTL layout when Urdu script is detected.
+    applyLanguageFormatting(content, text);
+
     box.append(label, content);
 
     if (role === "ai" && text !== "MR.ZEDD is thinking...") {
@@ -2422,6 +2500,9 @@ async function explore() {
                 content.textContent = reply;
             }
 
+            // Apply Urdu font and direction to the newly received answer.
+            applyLanguageFormatting(content, reply);
+
             chat.messages.push({
                 role: "ai",
                 text: reply
@@ -2442,6 +2523,8 @@ async function explore() {
 
         content.className = "message-content";
         content.textContent = errorText;
+
+        applyLanguageFormatting(content, errorText);
 
         chat.messages.push({
             role: "ai",
