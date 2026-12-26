@@ -71,7 +71,7 @@ button {
 
 /* =========================================
    CSS 3D NEURAL HUMANOID
-   Headless neural human holding its own head.
+   Neural humanoid studying a second neural head, based on the supplied reference.
    Built entirely with CSS and HTML.
    ========================================= */
 
@@ -1980,6 +1980,108 @@ body.light .welcome-visual {
     opacity: .9;
 }
 
+
+
+/* =========================================
+   REFERENCE-INSPIRED NEURAL HUMAN REVISION
+   The humanoid keeps its own head and studies
+   a second neural head held carefully in both hands.
+   ========================================= */
+.neural-background { opacity:.72; }
+.neural-scene {
+    width:min(760px,62vw);
+    height:min(720px,78vh);
+    margin-right:0;
+    transform-origin:center center;
+}
+.neural-human {
+    width:66%; height:84%; left:17%; bottom:1%;
+    transform:rotateY(-13deg) rotateX(0deg);
+}
+.human-torso {
+    width:51%; height:47%; left:24.5%; top:39%;
+    border-radius:46% 46% 20% 20% / 17% 17% 12% 12%;
+    background:linear-gradient(105deg,rgba(5,20,37,.96),rgba(91,131,157,.78) 19%,rgba(13,35,56,.96) 43%,rgba(119,158,181,.75) 58%,rgba(5,18,34,.98) 100%);
+    box-shadow:inset 12px 0 22px rgba(137,232,255,.2),inset -15px 0 22px rgba(0,0,0,.58),0 0 32px rgba(6,182,212,.17);
+}
+.torso-plate { top:45%; height:28%; width:45%; left:27.5%; }
+.torso-core { top:50%; }
+.neck-base { top:28%; left:39%; width:22%; height:10%; }
+.neck-light { top:29%; height:9%; }
+/* A visible original head makes the figure match the supplied reference. */
+.human-own-head {
+    position:absolute; z-index:11; width:31%; height:30%; left:34.5%; top:0%;
+    border-radius:47% 47% 43% 43% / 39% 39% 52% 52%;
+    background:radial-gradient(ellipse at 35% 20%,rgba(210,250,255,.5),transparent 24%),linear-gradient(115deg,#071426 0%,#66869d 22%,#18334e 48%,#9ab5c7 66%,#0a1b30 100%);
+    border:1px solid rgba(183,235,255,.7);
+    box-shadow:inset 8px 3px 16px rgba(201,245,255,.2),inset -10px -8px 18px rgba(0,0,0,.55),0 0 24px rgba(6,182,212,.2);
+    transform:translateZ(24px) rotateY(-12deg);
+}
+.human-own-head::before {
+    content:""; position:absolute; left:23%; top:38%; width:54%; height:35%;
+    border-radius:42% 42% 48% 48%;
+    background:linear-gradient(90deg,rgba(3,14,29,.95),rgba(24,54,77,.78),rgba(3,14,29,.95));
+    border-top:1px solid rgba(151,232,255,.38);
+    box-shadow:0 0 12px rgba(34,211,238,.16);
+}
+.human-own-head::after {
+    content:""; position:absolute; left:46%; top:54%; width:9%; height:13%;
+    border-right:1px solid rgba(191,239,255,.65); border-bottom:1px solid rgba(191,239,255,.55);
+    transform:skew(-18deg) rotate(16deg);
+}
+/* Fine neural traces across the figure's translucent chest and temples. */
+.human-own-head .own-neural-line { position:absolute; width:3px; height:24%; top:12%; left:49%; background:linear-gradient(#a5f3fc,#8b5cf6,transparent); box-shadow:0 0 8px #67e8f9; transform:rotate(28deg); }
+.human-arm.left-arm { left:10%; top:40%; height:30%; transform:rotate(-48deg) rotateY(-20deg); }
+.human-arm.right-arm { right:8%; top:40%; height:31%; transform:rotate(49deg) rotateY(20deg); }
+.forearm.left-forearm { left:32%; top:22%; height:28%; transform:rotate(42deg) rotateY(-18deg); }
+.forearm.right-forearm { right:1%; top:21%; height:29%; transform:rotate(-42deg) rotateY(18deg); }
+.detached-head {
+    width:31%; height:27%; left:60%; top:24%;
+    border-radius:47% 47% 43% 43% / 40% 40% 48% 48%;
+    transform:translateZ(45px) rotateY(-17deg) rotateZ(5deg);
+    background:radial-gradient(ellipse at 34% 18%,rgba(206,250,255,.68),transparent 23%),linear-gradient(120deg,#071426 0%,#7b9eb5 22%,#183650 45%,#b2cad7 57%,#18334d 76%,#061225 100%);
+}
+.detached-head::before {
+    inset:8% 10% 32%; border-radius:48% 48% 38% 38%;
+    background:radial-gradient(ellipse at 50% 40%,rgba(103,232,249,.2),transparent 60%),repeating-linear-gradient(72deg,transparent 0 8px,rgba(103,232,249,.13) 9px 10px,transparent 11px 17px);
+    border:1px solid rgba(165,243,252,.38);
+}
+.detached-head::after {
+    content:""; position:absolute; left:27%; top:40%; width:48%; height:43%;
+    border-radius:45% 45% 48% 48%;
+    background:linear-gradient(120deg,rgba(5,17,33,.95),rgba(50,83,108,.85),rgba(4,15,29,.98));
+    clip-path:polygon(10% 0,90% 0,100% 70%,75% 100%,25% 100%,0 70%);
+    border:1px solid rgba(165,243,252,.5);
+}
+.brain-dome {
+    position:absolute; z-index:4; width:62%; height:43%; left:19%; top:7%;
+    border-radius:50% 50% 42% 42%;
+    background:radial-gradient(ellipse at 50% 35%,rgba(224,255,255,.95),rgba(103,232,249,.72) 18%,rgba(34,211,238,.28) 44%,rgba(139,92,246,.2) 67%,transparent 72%);
+    border:1px solid rgba(190,250,255,.8);
+    box-shadow:0 0 15px rgba(103,232,249,.75),0 0 30px rgba(139,92,246,.36),inset 0 0 15px rgba(255,255,255,.28);
+}
+.human-hand { top:43%; width:18%; height:9%; }
+.human-hand.left-hand { left:48%; transform:rotate(-30deg) translateZ(55px); }
+.human-hand.right-hand { right:0%; transform:rotate(28deg) translateZ(55px); }
+.human-hand::before,.human-hand::after { height:100%; bottom:45%; }
+.neural-floor-glow { bottom:1%; opacity:.8; }
+.neural-ring { top:49%; opacity:.7; }
+.neural-particle { opacity:.85; }
+
+@media(max-width:900px) {
+    .neural-background { display:none; }
+    .welcome-visual { overflow:visible; height:380px; }
+    .welcome-visual .neural-scene { width:min(100%,430px); height:370px; min-height:0; transform:scale(.9); }
+}
+@media(max-width:750px) {
+    .welcome-visual { height:330px; overflow:hidden; }
+    .welcome-visual .neural-scene { width:100%; height:340px; min-height:0; transform:scale(.88); }
+}
+@media(max-width:420px) {
+    .welcome-visual { height:285px; }
+    .welcome-visual .neural-scene { height:300px; transform:scale(.78); }
+}
+
 </style>
 </head>
 
@@ -1987,7 +2089,7 @@ body.light .welcome-visual {
 
 <!-- =========================================
      CSS 3D NEURAL HUMAN
-     Headless humanoid holding its own head
+     Neural humanoid holding a second neural head
      ========================================= -->
 
 <div class="neural-background" aria-hidden="true">
@@ -2160,7 +2262,12 @@ body.light .welcome-visual {
 
                                 <div class="human-back-glow"></div>
 
-                                <!-- HEADLESS BODY -->
+                                <!-- ORIGINAL NEURAL HUMANOID HEAD -->
+                                <div class="human-own-head">
+                                    <span class="own-neural-line"></span>
+                                </div>
+
+                                <!-- TRANSLUCENT NEURAL BODY -->
 
                                 <div class="human-torso"></div>
                                 <div class="torso-plate"></div>
