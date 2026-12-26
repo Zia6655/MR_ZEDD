@@ -70,7 +70,164 @@ button {
     transition: .2s ease;
 }
 
+/* =========================================
+   MR.ZEDD 3D NEURAL BRAIN BACKGROUND
+   ========================================= */
+
+.neural-background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .72;
+}
+
+.neural-brain {
+    position: absolute;
+    width: min(760px, 75vw);
+    height: auto;
+    right: 2%;
+    top: 50%;
+    transform: translateY(-50%);
+    overflow: visible;
+    filter:
+        drop-shadow(0 0 25px rgba(139,92,246,.25))
+        drop-shadow(0 0 65px rgba(6,182,212,.12));
+    animation: brainFloat 9s ease-in-out infinite;
+}
+
+.neural-glow {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(139,92,246,.13) 0%,
+        rgba(6,182,212,.07) 35%,
+        transparent 70%
+    );
+    filter: blur(35px);
+    animation: neuralPulse 6s ease-in-out infinite;
+}
+
+.neural-orbit {
+    transform-origin: 400px 300px;
+    animation: orbitRotate 55s linear infinite;
+}
+
+.neural-node {
+    animation: nodePulse 3s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.neural-node:nth-of-type(2n) {
+    animation-delay: .7s;
+}
+
+.neural-node:nth-of-type(3n) {
+    animation-delay: 1.3s;
+}
+
+.neural-particle {
+    animation: particleBlink 3.5s ease-in-out infinite;
+}
+
+.neural-particle:nth-of-type(2n) {
+    animation-delay: 1s;
+}
+
+.neural-particle:nth-of-type(3n) {
+    animation-delay: 2s;
+}
+
+@keyframes brainFloat {
+    0%, 100% {
+        transform: translateY(-50%) translateX(0) rotate(-1deg);
+    }
+    50% {
+        transform: translateY(calc(-50% - 13px)) translateX(-8px) rotate(1deg);
+    }
+}
+
+@keyframes neuralPulse {
+    0%, 100% {
+        opacity: .55;
+        transform: translateY(-50%) scale(.95);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-50%) scale(1.08);
+    }
+}
+
+@keyframes orbitRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes nodePulse {
+    0%, 100% {
+        opacity: .55;
+        transform: scale(.8);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.35);
+    }
+}
+
+@keyframes particleBlink {
+    0%, 100% { opacity: .2; }
+    50% { opacity: .9; }
+}
+
+/* Keep all website content above the neural graphic */
+
+.app {
+    position: relative;
+    z-index: 1;
+}
+
+/* Slightly transparent surfaces let the background show through */
+
+.sidebar {
+    background: color-mix(in srgb, var(--sidebar) 88%, transparent);
+    backdrop-filter: blur(13px);
+    -webkit-backdrop-filter: blur(13px);
+}
+
+.topbar {
+    background: color-mix(in srgb, var(--sidebar) 84%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.input-section {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Keep menu controls readable above the background */
+
+.sidebar > *,
+.topbar > *,
+.main > * {
+    position: relative;
+    z-index: 1;
+}
+
 /* AUTOMATIC URDU FONT */
+
 .urdu-text,
 .urdu-text * {
     font-family: "Noto Sans Arabic", Arial, sans-serif !important;
@@ -142,7 +299,7 @@ button {
 
 .new-chat {
     border: 1px solid var(--border);
-    background: linear-gradient(120deg, var(--panel), var(--panel2));
+    background: linear-gradient(120deg,var(--panel),var(--panel2));
     color: var(--text);
     padding: 14px;
     border-radius: 12px;
@@ -994,6 +1151,26 @@ textarea::placeholder {
 /* MOBILE */
 
 @media(max-width:750px) {
+
+    .neural-background {
+        opacity: .35;
+    }
+
+    .neural-brain {
+        width: 115vw;
+        max-width: 600px;
+        right: -38%;
+        top: 48%;
+    }
+
+    .neural-glow {
+        width: 330px;
+        height: 330px;
+        right: -18%;
+        top: 48%;
+        opacity: .6;
+    }
+
     .sidebar {
         position: fixed;
         top: 0;
@@ -1129,10 +1306,342 @@ textarea::placeholder {
         max-width: 100%;
     }
 }
+
+/* REDUCE MOTION FOR ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .neural-brain,
+    .neural-glow,
+    .neural-orbit,
+    .neural-node,
+    .neural-particle {
+        animation: none !important;
+    }
+}
+
+/* LIGHT THEME BACKGROUND ADJUSTMENT */
+
+body.light .neural-background {
+    opacity: .25;
+}
+
+body.light .neural-brain {
+    filter:
+        drop-shadow(0 0 18px rgba(124,58,237,.18))
+        drop-shadow(0 0 45px rgba(8,145,178,.10));
+}
 </style>
 </head>
 
 <body>
+
+<!-- =========================================
+     ANIMATED 3D NEURAL BRAIN BACKGROUND
+     ========================================= -->
+
+<div class="neural-background" aria-hidden="true">
+
+    <div class="neural-glow"></div>
+
+    <svg
+        class="neural-brain"
+        viewBox="0 0 800 620"
+        xmlns="http://www.w3.org/2000/svg"
+        role="presentation"
+    >
+
+        <defs>
+
+            <linearGradient id="brainGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c4b5fd" stop-opacity=".95"/>
+                <stop offset="45%" stop-color="#8b5cf6" stop-opacity=".85"/>
+                <stop offset="100%" stop-color="#06b6d4" stop-opacity=".9"/>
+            </linearGradient>
+
+            <linearGradient id="brainSideGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#8b5cf6" stop-opacity=".05"/>
+                <stop offset="50%" stop-color="#8b5cf6" stop-opacity=".45"/>
+                <stop offset="100%" stop-color="#06b6d4" stop-opacity=".12"/>
+            </linearGradient>
+
+            <radialGradient id="brainCore">
+                <stop offset="0%" stop-color="#22d3ee" stop-opacity=".32"/>
+                <stop offset="60%" stop-color="#8b5cf6" stop-opacity=".12"/>
+                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+            </radialGradient>
+
+            <filter id="brainGlow">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+
+            <filter id="softGlow">
+                <feGaussianBlur stdDeviation="12"/>
+            </filter>
+
+            <clipPath id="brainClip">
+                <path d="
+                    M400 125
+                    C370 83 318 75 278 96
+                    C239 74 190 92 174 130
+                    C130 132 105 174 119 213
+                    C79 244 92 299 121 323
+                    C91 363 109 414 151 428
+                    C151 477 202 505 242 485
+                    C275 521 329 508 350 478
+                    C370 494 385 498 400 496
+                    C415 498 430 494 450 478
+                    C471 508 525 521 558 485
+                    C598 505 649 477 649 428
+                    C691 414 709 363 679 323
+                    C708 299 721 244 681 213
+                    C695 174 670 132 626 130
+                    C610 92 561 74 522 96
+                    C482 75 430 83 400 125Z
+                "/>
+            </clipPath>
+
+        </defs>
+
+        <!-- Soft outer glow -->
+
+        <ellipse
+            cx="400"
+            cy="305"
+            rx="275"
+            ry="220"
+            fill="url(#brainCore)"
+            filter="url(#softGlow)"
+        />
+
+        <!-- Orbital neural rings -->
+
+        <g
+            class="neural-orbit"
+            fill="none"
+            stroke="url(#brainGradient)"
+            stroke-width="1.3"
+            opacity=".28"
+        >
+            <ellipse cx="400" cy="305" rx="330" ry="190"
+                transform="rotate(-18 400 305)"
+                stroke-dasharray="7 12"
+            />
+            <ellipse cx="400" cy="305" rx="355" ry="215"
+                transform="rotate(18 400 305)"
+                stroke-dasharray="3 15"
+            />
+            <ellipse cx="400" cy="305" rx="285" ry="245"
+                transform="rotate(65 400 305)"
+                stroke-dasharray="2 13"
+            />
+        </g>
+
+        <!-- Brain outer silhouette -->
+
+        <path
+            d="
+                M400 125
+                C370 83 318 75 278 96
+                C239 74 190 92 174 130
+                C130 132 105 174 119 213
+                C79 244 92 299 121 323
+                C91 363 109 414 151 428
+                C151 477 202 505 242 485
+                C275 521 329 508 350 478
+                C370 494 385 498 400 496
+                C415 498 430 494 450 478
+                C471 508 525 521 558 485
+                C598 505 649 477 649 428
+                C691 414 709 363 679 323
+                C708 299 721 244 681 213
+                C695 174 670 132 626 130
+                C610 92 561 74 522 96
+                C482 75 430 83 400 125Z
+            "
+            fill="url(#brainSideGradient)"
+            stroke="url(#brainGradient)"
+            stroke-width="4"
+            filter="url(#brainGlow)"
+        />
+
+        <!-- Inner brain neural structure -->
+
+        <g clip-path="url(#brainClip)">
+
+            <ellipse
+                cx="400"
+                cy="305"
+                rx="250"
+                ry="190"
+                fill="url(#brainCore)"
+            />
+
+            <!-- Left hemisphere folds -->
+
+            <g
+                fill="none"
+                stroke="#a78bfa"
+                stroke-width="3"
+                stroke-linecap="round"
+                opacity=".75"
+            >
+                <path d="M390 145 C350 110 315 125 310 160 C305 185 340 190 350 215"/>
+                <path d="M310 160 C270 145 235 165 245 198 C252 220 290 215 305 240"/>
+                <path d="M245 198 C195 190 170 220 190 250 C205 270 245 255 260 278"/>
+                <path d="M150 230 C175 205 210 215 220 240 C235 270 200 290 180 285"/>
+                <path d="M300 240 C265 230 240 250 250 280 C260 305 300 295 315 320"/>
+                <path d="M180 285 C145 295 145 335 175 350 C200 362 225 335 220 310"/>
+                <path d="M250 280 C220 295 220 325 245 345 C270 365 300 345 300 320"/>
+                <path d="M175 350 C150 375 170 405 200 405 C230 405 240 380 225 360"/>
+                <path d="M245 345 C215 365 225 400 255 410 C280 420 300 390 285 365"/>
+                <path d="M200 405 C205 440 240 455 265 435 C285 418 275 395 255 390"/>
+                <path d="M300 320 C330 300 360 315 355 345 C350 370 320 375 300 355"/>
+                <path d="M285 365 C305 390 335 390 345 370"/>
+                <path d="M350 215 C330 240 340 265 370 270"/>
+            </g>
+
+            <!-- Right hemisphere folds -->
+
+            <g
+                fill="none"
+                stroke="#22d3ee"
+                stroke-width="3"
+                stroke-linecap="round"
+                opacity=".72"
+            >
+                <path d="M410 145 C450 110 485 125 490 160 C495 185 460 190 450 215"/>
+                <path d="M490 160 C530 145 565 165 555 198 C548 220 510 215 495 240"/>
+                <path d="M555 198 C605 190 630 220 610 250 C595 270 555 255 540 278"/>
+                <path d="M650 230 C625 205 590 215 580 240 C565 270 600 290 620 285"/>
+                <path d="M500 240 C535 230 560 250 550 280 C540 305 500 295 485 320"/>
+                <path d="M620 285 C655 295 655 335 625 350 C600 362 575 335 580 310"/>
+                <path d="M550 280 C580 295 580 325 555 345 C530 365 500 345 500 320"/>
+                <path d="M625 350 C650 375 630 405 600 405 C570 405 560 380 575 360"/>
+                <path d="M555 345 C585 365 575 400 545 410 C520 420 500 390 515 365"/>
+                <path d="M600 405 C595 440 560 455 535 435 C515 418 525 395 545 390"/>
+                <path d="M500 320 C470 300 440 315 445 345 C450 370 480 375 500 355"/>
+                <path d="M515 365 C495 390 465 390 455 370"/>
+                <path d="M450 215 C470 240 460 265 430 270"/>
+            </g>
+
+            <!-- Central neural connection -->
+
+            <g
+                fill="none"
+                stroke="url(#brainGradient)"
+                stroke-width="2.5"
+                opacity=".8"
+            >
+                <path d="M400 130 C385 180 415 205 400 250 C385 295 415 330 400 380 C390 420 410 455 400 495"/>
+                <path d="M350 215 C380 230 420 230 450 215"/>
+                <path d="M315 320 C350 300 450 300 485 320"/>
+                <path d="M345 370 C370 350 430 350 455 370"/>
+                <path d="M350 478 C375 450 425 450 450 478"/>
+            </g>
+
+            <!-- Neural network connections -->
+
+            <g
+                fill="none"
+                stroke="#67e8f9"
+                stroke-width="1.6"
+                opacity=".7"
+            >
+                <path d="M190 250 L245 198 L310 160 L350 215 L400 250"/>
+                <path d="M175 350 L245 345 L300 320 L350 345 L400 380"/>
+                <path d="M200 405 L255 390 L300 355 L345 370 L400 380"/>
+                <path d="M610 250 L555 198 L490 160 L450 215 L400 250"/>
+                <path d="M625 350 L555 345 L500 320 L450 345 L400 380"/>
+                <path d="M600 405 L545 390 L500 355 L455 370 L400 380"/>
+                <path d="M245 198 L300 240 L315 320"/>
+                <path d="M555 198 L500 240 L485 320"/>
+                <path d="M255 390 L245 345 L220 310"/>
+                <path d="M545 390 L555 345 L580 310"/>
+                <path d="M350 215 L315 320 L345 370"/>
+                <path d="M450 215 L485 320 L455 370"/>
+            </g>
+
+            <!-- Neural connection points -->
+
+            <g fill="#c4b5fd" filter="url(#brainGlow)">
+                <circle class="neural-node" cx="190" cy="250" r="5"/>
+                <circle class="neural-node" cx="245" cy="198" r="5"/>
+                <circle class="neural-node" cx="310" cy="160" r="5"/>
+                <circle class="neural-node" cx="350" cy="215" r="5"/>
+                <circle class="neural-node" cx="175" cy="350" r="5"/>
+                <circle class="neural-node" cx="245" cy="345" r="5"/>
+                <circle class="neural-node" cx="300" cy="320" r="5"/>
+                <circle class="neural-node" cx="200" cy="405" r="5"/>
+                <circle class="neural-node" cx="255" cy="390" r="5"/>
+            </g>
+
+            <g fill="#67e8f9" filter="url(#brainGlow)">
+                <circle class="neural-node" cx="610" cy="250" r="5"/>
+                <circle class="neural-node" cx="555" cy="198" r="5"/>
+                <circle class="neural-node" cx="490" cy="160" r="5"/>
+                <circle class="neural-node" cx="450" cy="215" r="5"/>
+                <circle class="neural-node" cx="625" cy="350" r="5"/>
+                <circle class="neural-node" cx="555" cy="345" r="5"/>
+                <circle class="neural-node" cx="500" cy="320" r="5"/>
+                <circle class="neural-node" cx="600" cy="405" r="5"/>
+                <circle class="neural-node" cx="545" cy="390" r="5"/>
+            </g>
+
+            <g fill="#ffffff" filter="url(#brainGlow)">
+                <circle class="neural-node" cx="400" cy="250" r="5"/>
+                <circle class="neural-node" cx="400" cy="380" r="5"/>
+                <circle class="neural-node" cx="315" cy="320" r="4"/>
+                <circle class="neural-node" cx="485" cy="320" r="4"/>
+            </g>
+
+        </g>
+
+        <!-- Outer floating neural particles -->
+
+        <g fill="#67e8f9" filter="url(#brainGlow)">
+
+            <circle class="neural-particle" cx="115" cy="145" r="3"/>
+            <circle class="neural-particle" cx="175" cy="95" r="2.5"/>
+            <circle class="neural-particle" cx="270" cy="65" r="3"/>
+            <circle class="neural-particle" cx="520" cy="65" r="3"/>
+            <circle class="neural-particle" cx="625" cy="100" r="2.5"/>
+            <circle class="neural-particle" cx="700" cy="165" r="3"/>
+            <circle class="neural-particle" cx="720" cy="350" r="2.5"/>
+            <circle class="neural-particle" cx="670" cy="465" r="3"/>
+            <circle class="neural-particle" cx="560" cy="530" r="2.5"/>
+            <circle class="neural-particle" cx="240" cy="530" r="3"/>
+            <circle class="neural-particle" cx="125" cy="450" r="2.5"/>
+            <circle class="neural-particle" cx="75" cy="300" r="3"/>
+
+        </g>
+
+        <!-- Small orbiting data points -->
+
+        <g
+            fill="none"
+            stroke="url(#brainGradient)"
+            stroke-width="1.5"
+            opacity=".7"
+        >
+            <path d="M80 185 L115 145 L175 95"/>
+            <path d="M625 100 L700 165 L720 350"/>
+            <path d="M670 465 L560 530 L400 555"/>
+            <path d="M125 450 L75 300 L80 185"/>
+        </g>
+
+        <g fill="#a78bfa">
+            <circle class="neural-particle" cx="80" cy="185" r="4"/>
+            <circle class="neural-particle" cx="400" cy="555" r="4"/>
+            <circle class="neural-particle" cx="720" cy="350" r="4"/>
+        </g>
+
+    </svg>
+
+</div>
 
 <div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()">
     <div class="auth-card">
