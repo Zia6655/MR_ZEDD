@@ -176,6 +176,83 @@ button {
     background: rgba(255,80,110,.1);
 }
 
+/* RECENT CHAT THREE-DOT MENU */
+
+.chat-menu-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.chat-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 21px;
+    line-height: 1;
+    opacity: .75;
+}
+
+.chat-menu-button:hover,
+.chat-menu-button[aria-expanded="true"] {
+    color: var(--text);
+    background: var(--panel2);
+    border-color: var(--border);
+    opacity: 1;
+}
+
+.chat-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    z-index: 50;
+    min-width: 145px;
+    padding: 5px;
+    background: var(--sidebar);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px var(--shadow);
+}
+
+.chat-menu.show {
+    display: block;
+}
+
+.chat-menu-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 11px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.chat-menu-option:hover {
+    background: var(--panel2);
+}
+
+.chat-menu-option.delete-option {
+    color: #ff6b81;
+}
+
+.chat-menu-option .menu-icon {
+    width: 17px;
+    text-align: center;
+}
+
 .sidebar-bottom {
     border-top: 1px solid var(--border);
     padding-top: 16px;
@@ -359,19 +436,25 @@ button {
 /* USER BUBBLE */
 
 .user-message .message-content {
+    display: inline-block;
+    width: fit-content;
+    max-width: min(85%, 720px);
     background: linear-gradient(135deg,var(--user),var(--panel2));
     border: 1px solid var(--border);
-    padding: 15px 19px;
+    padding: 11px 15px;
     border-radius: 17px 5px 17px 17px;
     align-self: flex-end;
-    max-width: 85%;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     box-shadow: 0 5px 16px var(--shadow);
 }
 
 /* AI BUBBLE */
 
 .ai-message .message-content {
+    display: inline-block;
+    width: fit-content;
+    max-width: min(85%, 720px);
     color: var(--text);
     background: linear-gradient(
         135deg,
@@ -380,11 +463,9 @@ button {
     );
     border: 1px solid var(--border);
     border-left: 3px solid var(--accent);
-    padding: 48px 19px 16px;
+    padding: 11px 15px;
     border-radius: 5px 17px 17px 17px;
     align-self: flex-start;
-    width: 100%;
-    max-width: 100%;
     box-shadow: 0 7px 22px var(--shadow);
     line-height: 1.8;
     font-size: 15px;
@@ -395,8 +476,8 @@ button {
 
 .copy-button {
     position: absolute;
-    top: 31px;
-    right: 12px;
+    top: 0;
+    right: 0;
     z-index: 5;
     display: flex;
     align-items: center;
@@ -474,7 +555,21 @@ button {
 }
 
 .message-content p {
-    margin: 12px 0;
+    margin: 8px 0;
+}
+
+.message-content > :first-child {
+    margin-top: 0;
+}
+
+.message-content > :last-child {
+    margin-bottom: 0;
+}
+
+.message-content img,
+.message-content pre,
+.message-content table {
+    max-width: 100%;
 }
 
 .message-content ul,
@@ -887,19 +982,25 @@ textarea::placeholder {
     }
 
     .user-message .message-content {
-        max-width: 95%;
+        max-width: 94%;
+        padding: 10px 13px;
     }
 
     .ai-message .message-content {
+        max-width: 94%;
         font-size: 14px;
-        padding: 45px 14px 14px;
+        padding: 10px 13px;
     }
 
     .copy-button {
-        top: 31px;
-        right: 9px;
+        right: 0;
         padding: 5px 9px;
         font-size: 11px;
+    }
+
+    .chat-menu-button {
+        width: 32px;
+        height: 32px;
     }
 
     .account-panel {
@@ -1389,6 +1490,17 @@ async function loadCloudChats() {
 
     const remoteChats = data.chats || [];
 
+    // Keep locally pinned chats pinned when cloud chats are loaded again.
+    const pinnedServerIds = new Set(
+        localChats.filter(c => c.pinned && c.serverId).map(c => String(c.serverId))
+    );
+
+    remoteChats.forEach(chat => {
+        if (chat.serverId && pinnedServerIds.has(String(chat.serverId))) {
+            chat.pinned = true;
+        }
+    });
+
     if (remoteChats.length === 0 && localChats.length) {
 
         chats = localChats;
@@ -1705,16 +1817,31 @@ function usePrompt(text) {
 }
 
 
+function closeChatMenus(except = null) {
+    document.querySelectorAll(".chat-menu.show").forEach(menu => {
+        if (menu !== except) {
+            menu.classList.remove("show");
+            const button = menu.parentElement.querySelector(".chat-menu-button");
+            if (button) button.setAttribute("aria-expanded", "false");
+        }
+    });
+}
+
+
 function renderHistory() {
 
     const history = document.getElementById("history");
 
     history.innerHTML = "";
 
-    chats.forEach(chat => {
+    const orderedChats = [...chats].sort((a, b) =>
+        Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
+    );
+
+    orderedChats.forEach(chat => {
 
         const row = document.createElement("div");
-        row.className = "history-row";
+        row.className = "history-row" + (chat.pinned ? " pinned" : "");
 
         const item = document.createElement("button");
 
@@ -1722,33 +1849,87 @@ function renderHistory() {
         item.className = "history-item" +
             (chat.id === currentChat ? " active" : "");
 
-        item.textContent = chat.title;
+        item.textContent = (chat.pinned ? "📌 " : "") + chat.title;
         item.title = chat.title;
 
         item.onclick = () => loadChat(chat.id);
 
-        const del = document.createElement("button");
+        const menuWrap = document.createElement("div");
+        menuWrap.className = "chat-menu-wrap";
 
-        del.type = "button";
-        del.className = "delete-chat-button";
-        del.textContent = "🗑️";
-        del.title = "Delete this chat";
+        const menuButton = document.createElement("button");
+        menuButton.type = "button";
+        menuButton.className = "chat-menu-button";
+        menuButton.textContent = "⋯";
+        menuButton.title = "Chat options";
+        menuButton.setAttribute("aria-label", "Options for " + chat.title);
+        menuButton.setAttribute("aria-expanded", "false");
 
-        del.setAttribute(
-            "aria-label",
-            "Delete chat: " + chat.title
-        );
+        const menu = document.createElement("div");
+        menu.className = "chat-menu";
 
-        del.onclick = e => {
+        const pinOption = document.createElement("button");
+        pinOption.type = "button";
+        pinOption.className = "chat-menu-option";
+
+        const pinIcon = document.createElement("span");
+        pinIcon.className = "menu-icon";
+        pinIcon.textContent = chat.pinned ? "📍" : "📌";
+
+        const pinText = document.createElement("span");
+        pinText.textContent = chat.pinned ? "Unpin" : "Pin";
+
+        pinOption.append(pinIcon, pinText);
+        pinOption.onclick = e => {
             e.stopPropagation();
+            chat.pinned = !chat.pinned;
+            menu.classList.remove("show");
+            menuButton.setAttribute("aria-expanded", "false");
+            saveChats();
+            renderHistory();
+        };
+
+        const deleteOption = document.createElement("button");
+        deleteOption.type = "button";
+        deleteOption.className = "chat-menu-option delete-option";
+
+        const deleteIcon = document.createElement("span");
+        deleteIcon.className = "menu-icon";
+        deleteIcon.textContent = "🗑";
+
+        const deleteText = document.createElement("span");
+        deleteText.textContent = "Delete";
+
+        deleteOption.append(deleteIcon, deleteText);
+        deleteOption.onclick = e => {
+            e.stopPropagation();
+            menu.classList.remove("show");
+            menuButton.setAttribute("aria-expanded", "false");
             deleteChat(chat.id);
         };
 
-        row.append(item, del);
+        menu.append(pinOption, deleteOption);
 
+        menuButton.onclick = e => {
+            e.stopPropagation();
+            const willOpen = !menu.classList.contains("show");
+            closeChatMenus(menu);
+            menu.classList.toggle("show", willOpen);
+            menuButton.setAttribute("aria-expanded", String(willOpen));
+        };
+
+        menuWrap.append(menuButton, menu);
+        row.append(item, menuWrap);
         history.appendChild(row);
     });
 }
+
+
+document.addEventListener("click", event => {
+    if (!event.target.closest(".chat-menu-wrap")) {
+        closeChatMenus();
+    }
+});
 
 
 function deleteChat(id) {
@@ -2158,3 +2339,8 @@ checkExistingSession();
 
 </body>
 </html>
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+
