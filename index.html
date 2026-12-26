@@ -938,6 +938,255 @@ textarea::placeholder {
     z-index: 15;
 }
 
+
+
+/* VOICE CHAT */
+.voice-chat-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 42px;
+    height: 40px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: linear-gradient(135deg,var(--panel),var(--panel2));
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.voice-chat-button:hover {
+    border-color: var(--accent);
+    color: var(--accent2);
+    transform: translateY(-1px);
+}
+
+.voice-chat-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(3,8,20,.78);
+    backdrop-filter: blur(12px);
+}
+
+.voice-chat-overlay.show {
+    display: flex;
+}
+
+.voice-chat-card {
+    width: min(620px,100%);
+    max-height: min(820px,92dvh);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--sidebar);
+    box-shadow: 0 24px 90px rgba(0,0,0,.42);
+}
+
+.voice-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.voice-chat-heading {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.voice-chat-subtitle {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.voice-close-button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 21px;
+}
+
+.voice-chat-content {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.voice-language-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.voice-language-row label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.voice-language-select {
+    min-width: 155px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.voice-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    margin-bottom: 15px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.voice-status.listening {
+    color: #34d399;
+}
+
+.voice-status.thinking {
+    color: var(--accent2);
+}
+
+.voice-pulse {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.voice-status.listening .voice-pulse {
+    animation: voicePulse 1s infinite;
+}
+
+@keyframes voicePulse {
+    50% { opacity: .25; transform: scale(.72); }
+}
+
+.voice-transcript-panel,
+.voice-reply-panel {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+    margin-top: 12px;
+}
+
+.voice-panel-label {
+    margin-bottom: 9px;
+    color: var(--accent2);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.voice-transcript-text,
+.voice-reply-text {
+    min-height: 48px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.voice-transcript-text:empty::before {
+    content: "Aapki baat yahan likhi jayegi...";
+    color: var(--muted);
+}
+
+.voice-reply-text:empty::before {
+    content: "MR.ZEDD ka jawab yahan nazar aayega...";
+    color: var(--muted);
+}
+
+.voice-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 20px 22px;
+    border-top: 1px solid var(--border);
+}
+
+.voice-main-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 175px;
+    padding: 14px 22px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg,var(--accent),var(--accent2));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 7px 24px var(--glow);
+}
+
+.voice-main-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.voice-main-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.voice-secondary-button {
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.voice-secondary-button:hover {
+    border-color: var(--accent);
+}
+
+.voice-note {
+    padding: 0 20px 16px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
 /* MOBILE */
 
 @media(max-width:750px) {
@@ -1088,6 +1337,31 @@ textarea::placeholder {
     .generated-image {
         max-width: 100%;
     }
+
+    .voice-chat-button {
+        width: 38px;
+        min-width: 38px;
+        height: 38px;
+        padding: 0;
+        font-size: 17px;
+    }
+
+    .voice-chat-button .voice-button-label {
+        display: none;
+    }
+
+    .voice-chat-content {
+        padding: 15px;
+    }
+
+    .voice-chat-header {
+        padding: 15px;
+    }
+
+    .voice-controls {
+        padding: 15px;
+    }
+
 }
 </style>
 </head>
@@ -1160,6 +1434,52 @@ textarea::placeholder {
 
 <div class="drawer-overlay" id="drawerOverlay" onclick="closeSidebar()"></div>
 
+
+<div class="voice-chat-overlay" id="voiceChatOverlay" role="dialog" aria-modal="true" aria-labelledby="voiceChatTitle">
+    <div class="voice-chat-card">
+        <div class="voice-chat-header">
+            <div>
+                <div class="voice-chat-heading" id="voiceChatTitle">✦ MR.ZEDD Voice Chat</div>
+                <div class="voice-chat-subtitle">Speak naturally. MR.ZEDD will listen, reply and speak.</div>
+            </div>
+            <button class="voice-close-button" type="button" onclick="closeVoiceChat()" aria-label="Close voice chat">×</button>
+        </div>
+
+        <div class="voice-chat-content">
+            <div class="voice-language-row">
+                <label for="voiceLanguage">Conversation language</label>
+                <select class="voice-language-select" id="voiceLanguage">
+                    <option value="urdu">اردو (Urdu)</option>
+                    <option value="roman-urdu">Roman Urdu</option>
+                    <option value="english">English</option>
+                </select>
+            </div>
+
+            <div class="voice-status" id="voiceStatus" aria-live="polite">
+                <span class="voice-pulse"></span>
+                <span id="voiceStatusText">Press Start Voice Chat to begin.</span>
+            </div>
+
+            <div class="voice-transcript-panel">
+                <div class="voice-panel-label">YOU ARE SAYING</div>
+                <div class="voice-transcript-text" id="voiceTranscript" aria-live="polite"></div>
+            </div>
+
+            <div class="voice-reply-panel">
+                <div class="voice-panel-label">MR.ZEDD REPLY</div>
+                <div class="voice-reply-text" id="voiceReply" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <div class="voice-controls">
+            <button class="voice-main-button" id="voiceStartButton" type="button" onclick="startVoiceChat()">🎙 Start Voice Chat</button>
+            <button class="voice-secondary-button" id="voiceStopSpeakingButton" type="button" onclick="stopVoiceSpeaking()">Stop Speaking</button>
+            <button class="voice-secondary-button" id="voiceEndButton" type="button" onclick="endVoiceChat()">End Session</button>
+        </div>
+        <div class="voice-note">Microphone audio is sent to your MR.ZEDD Cloudflare Worker for transcription. Browser speech voices are used for spoken replies.</div>
+    </div>
+</div>
+
 <div class="app">
 
     <aside class="sidebar" id="sidebar">
@@ -1195,6 +1515,12 @@ textarea::placeholder {
             </div>
 
             <div class="top-actions">
+
+                <button class="voice-chat-button" id="voiceChatButton" type="button" onclick="openVoiceChat()" title="Start voice chat" aria-label="Start voice chat">
+                    <span aria-hidden="true">🎙</span>
+                    <span class="voice-button-label">Voice Chat</span>
+                </button>
+
 
                 <div class="status">● AI READY</div>
 
@@ -2468,6 +2794,475 @@ async function explore() {
 
         scrollBottom();
     }
+}
+
+
+
+
+/* MULTILINGUAL VOICE CHAT */
+
+const voiceOverlay = document.getElementById("voiceChatOverlay");
+const voiceLanguageSelect = document.getElementById("voiceLanguage");
+const voiceStatus = document.getElementById("voiceStatus");
+const voiceStatusText = document.getElementById("voiceStatusText");
+const voiceTranscript = document.getElementById("voiceTranscript");
+const voiceReply = document.getElementById("voiceReply");
+const voiceStartButton = document.getElementById("voiceStartButton");
+
+let voiceChatActive = false;
+let voiceProcessing = false;
+let voiceStream = null;
+let voiceRecorder = null;
+let voiceChunks = [];
+let voiceAudioContext = null;
+let voiceAnalyser = null;
+let voiceAnimationFrame = 0;
+let voiceSilenceStarted = 0;
+let voiceSpeechDetected = false;
+let voiceRecognition = null;
+let voiceRecognitionFinal = "";
+let voiceRecognitionInterim = "";
+let voiceUtteranceId = 0;
+
+function setVoiceStatus(message, state = "") {
+    voiceStatus.className = "voice-status" + (state ? " " + state : "");
+    voiceStatusText.textContent = message;
+}
+
+function openVoiceChat() {
+    voiceOverlay.classList.add("show");
+    voiceReply.textContent = "";
+    voiceTranscript.textContent = "";
+    setVoiceStatus("Choose a language and press Start Voice Chat.");
+    voiceStartButton.disabled = false;
+    voiceStartButton.textContent = "🎙 Start Voice Chat";
+}
+
+function closeVoiceChat() {
+    endVoiceChat();
+    voiceOverlay.classList.remove("show");
+}
+
+function selectedVoiceLanguage() {
+    return voiceLanguageSelect.value;
+}
+
+function recognitionLocale() {
+    return selectedVoiceLanguage() === "english" ? "en-US" : "ur-PK";
+}
+
+function speechLocale() {
+    return selectedVoiceLanguage() === "english" ? "en-US" : "ur-PK";
+}
+
+function setupLiveRecognition() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!Recognition) return null;
+
+    const recognition = new Recognition();
+    recognition.lang = recognitionLocale();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = event => {
+        let finalText = "";
+        let interimText = "";
+
+        for (let i = 0; i < event.results.length; i++) {
+            const result = event.results[i];
+            const transcript = result[0]?.transcript || "";
+            if (result.isFinal) finalText += transcript + " ";
+            else interimText += transcript;
+        }
+
+        voiceRecognitionFinal = finalText.trim();
+        voiceRecognitionInterim = interimText.trim();
+
+        const liveText = [voiceRecognitionFinal, voiceRecognitionInterim]
+            .filter(Boolean)
+            .join(" ");
+
+        if (liveText) voiceTranscript.textContent = liveText;
+    };
+
+    recognition.onerror = event => {
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+            console.warn("Live speech recognition:", event.error);
+        }
+    };
+
+    return recognition;
+}
+
+async function startVoiceChat() {
+    if (voiceChatActive || voiceProcessing) return;
+
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        setVoiceStatus("Your browser does not support microphone recording. Please use an updated Chrome or Edge browser.");
+        return;
+    }
+
+    if (!authToken || !currentUser) {
+        setVoiceStatus("Please log in to MR.ZEDD before using Voice Chat.");
+        openAuth("login");
+        return;
+    }
+
+    if (busy) {
+        setVoiceStatus("Please wait for the current chat response to finish.");
+        return;
+    }
+
+    try {
+        voiceStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+            }
+        });
+
+        voiceAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = voiceAudioContext.createMediaStreamSource(voiceStream);
+        voiceAnalyser = voiceAudioContext.createAnalyser();
+        voiceAnalyser.fftSize = 1024;
+        source.connect(voiceAnalyser);
+
+        voiceChatActive = true;
+        voiceStartButton.disabled = true;
+        voiceStartButton.textContent = "Listening...";
+        setVoiceStatus("Listening. Speak naturally; MR.ZEDD will detect when you finish.", "listening");
+        startVoiceUtterance();
+
+    } catch (error) {
+        console.error("VOICE START ERROR:", error);
+        setVoiceStatus(error.name === "NotAllowedError"
+            ? "Microphone permission was denied. Allow microphone access in your browser settings."
+            : "Could not access the microphone: " + error.message);
+        releaseVoiceResources();
+    }
+}
+
+function startVoiceUtterance() {
+    if (!voiceChatActive || voiceProcessing || !voiceStream) return;
+
+    voiceUtteranceId++;
+    voiceChunks = [];
+    voiceRecognitionFinal = "";
+    voiceRecognitionInterim = "";
+    voiceSpeechDetected = false;
+    voiceSilenceStarted = 0;
+    voiceTranscript.textContent = "";
+
+    const preferredMime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
+        .find(type => MediaRecorder.isTypeSupported(type));
+
+    voiceRecorder = preferredMime
+        ? new MediaRecorder(voiceStream, { mimeType: preferredMime })
+        : new MediaRecorder(voiceStream);
+
+    voiceRecorder.ondataavailable = event => {
+        if (event.data && event.data.size) voiceChunks.push(event.data);
+    };
+
+    voiceRecorder.onstop = () => {
+        const blob = new Blob(voiceChunks, {
+            type: voiceRecorder?.mimeType || "audio/webm"
+        });
+        if (voiceChatActive && blob.size > 1200) {
+            processVoiceUtterance(blob, voiceUtteranceId);
+        } else if (voiceChatActive) {
+            setVoiceStatus("I did not catch that. Please speak again.", "listening");
+            setTimeout(startVoiceUtterance, 450);
+        }
+    };
+
+    voiceRecorder.start();
+    voiceRecognition = setupLiveRecognition();
+
+    if (voiceRecognition) {
+        try { voiceRecognition.start(); } catch (error) { console.warn("Recognition start:", error); }
+    }
+
+    monitorVoiceSilence();
+}
+
+function monitorVoiceSilence() {
+    if (!voiceChatActive || !voiceAnalyser) return;
+
+    const samples = new Uint8Array(voiceAnalyser.fftSize);
+
+    const checkAudio = () => {
+        if (!voiceChatActive || !voiceAnalyser || !voiceRecorder) return;
+
+        voiceAnalyser.getByteTimeDomainData(samples);
+        let sum = 0;
+
+        for (let i = 0; i < samples.length; i++) {
+            const value = (samples[i] - 128) / 128;
+            sum += value * value;
+        }
+
+        const volume = Math.sqrt(sum / samples.length);
+        const now = Date.now();
+
+        if (volume > 0.018) {
+            voiceSpeechDetected = true;
+            voiceSilenceStarted = 0;
+        } else if (voiceSpeechDetected) {
+            if (!voiceSilenceStarted) voiceSilenceStarted = now;
+            if (now - voiceSilenceStarted > 1450) {
+                stopCurrentVoiceUtterance();
+                return;
+            }
+        }
+
+        voiceAnimationFrame = requestAnimationFrame(checkAudio);
+    };
+
+    voiceAnimationFrame = requestAnimationFrame(checkAudio);
+}
+
+function stopCurrentVoiceUtterance() {
+    cancelAnimationFrame(voiceAnimationFrame);
+    voiceAnimationFrame = 0;
+
+    if (voiceRecognition) {
+        try { voiceRecognition.stop(); } catch (error) { }
+        voiceRecognition = null;
+    }
+
+    if (voiceRecorder && voiceRecorder.state !== "inactive") {
+        voiceRecorder.stop();
+    }
+}
+
+async function transcribeVoiceAudio(blob) {
+    const form = new FormData();
+    const extension = blob.type.includes("ogg") ? "ogg" : "webm";
+    form.append("audio", blob, "voice." + extension);
+    form.append("language", selectedVoiceLanguage());
+
+    const headers = {};
+    if (authToken) headers.Authorization = "Bearer " + authToken;
+
+    const response = await fetch(API_URL + "/transcribe", {
+        method: "POST",
+        headers,
+        body: form
+    });
+
+    const data = await response.json().catch(() => ({ error: "Invalid transcription response." }));
+    if (!response.ok) throw new Error(data.error || "Voice transcription failed.");
+    return String(data.text || "").trim();
+}
+
+async function processVoiceUtterance(blob, utteranceId) {
+    if (!voiceChatActive || voiceProcessing) return;
+
+    voiceProcessing = true;
+    setVoiceStatus("Transcribing your speech...", "thinking");
+
+    try {
+        let transcript = "";
+
+        try {
+            transcript = await transcribeVoiceAudio(blob);
+        } catch (error) {
+            console.warn("Whisper transcription failed:", error);
+            transcript = voiceRecognitionFinal.trim();
+            if (!transcript) throw error;
+        }
+
+        if (!voiceChatActive || utteranceId !== voiceUtteranceId) return;
+
+        if (!transcript) {
+            transcript = voiceRecognitionFinal.trim();
+        }
+
+        if (!transcript) {
+            setVoiceStatus("I could not understand that. Please try again.", "listening");
+            voiceProcessing = false;
+            setTimeout(startVoiceUtterance, 500);
+            return;
+        }
+
+        voiceTranscript.textContent = transcript;
+        setVoiceStatus("MR.ZEDD is preparing your reply...", "thinking");
+        await sendVoiceMessage(transcript);
+
+    } catch (error) {
+        console.error("VOICE TRANSCRIPTION ERROR:", error);
+        setVoiceStatus("Voice error: " + error.message, "thinking");
+        voiceProcessing = false;
+        if (voiceChatActive) setTimeout(startVoiceUtterance, 1400);
+    }
+}
+
+async function sendVoiceMessage(transcript) {
+    busy = true;
+
+    welcome.style.display = "none";
+
+    if (!currentChat) {
+        currentChat = Date.now();
+        chats.unshift({
+            id: currentChat,
+            title: transcript.length > 35 ? transcript.slice(0, 35) + "..." : transcript,
+            messages: []
+        });
+    }
+
+    const chat = chats.find(item => item.id === currentChat);
+    if (!chat) throw new Error("Could not create a voice chat session.");
+
+    chat.messages.push({ role: "user", text: transcript });
+    addMessage("user", transcript);
+
+    const thinking = addMessage("ai", "MR.ZEDD is thinking...");
+    const content = thinking.querySelector(".message-content");
+    content.className = "message-content thinking";
+
+    renderHistory();
+    saveChats();
+    scrollBottom();
+
+    try {
+        const history = chat.messages.slice(-30);
+        const response = await api("/ask", {
+            method: "POST",
+            body: JSON.stringify({
+                message: transcript,
+                history,
+                voiceLanguage: selectedVoiceLanguage()
+            })
+        });
+
+        const reply = response.reply || "No response received.";
+        content.className = "message-content";
+
+        if (window.marked && window.DOMPurify) {
+            content.innerHTML = DOMPurify.sanitize(marked.parse(reply));
+        } else {
+            content.textContent = reply;
+        }
+
+        addIndividualCopyControls(content);
+        addCopyButton(thinking);
+        chat.messages.push({ role: "ai", text: reply });
+        voiceReply.textContent = reply;
+        saveChats();
+        renderHistory();
+        scrollBottom();
+
+        voiceProcessing = false;
+        busy = false;
+
+        if (voiceChatActive) speakVoiceReply(reply);
+
+    } catch (error) {
+        content.className = "message-content";
+        content.textContent = "Error: " + error.message;
+        addCopyButton(thinking);
+        chat.messages.push({ role: "ai", text: "Error: " + error.message });
+        saveChats();
+        voiceProcessing = false;
+        busy = false;
+        setVoiceStatus("Could not get a reply: " + error.message, "thinking");
+        if (voiceChatActive) setTimeout(startVoiceUtterance, 1500);
+    }
+}
+
+function speakVoiceReply(text) {
+    if (!("speechSynthesis" in window)) {
+        setVoiceStatus("Your browser does not support spoken replies. Text reply is ready.");
+        if (voiceChatActive) setTimeout(startVoiceUtterance, 1500);
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    const language = selectedVoiceLanguage();
+    const voices = window.speechSynthesis.getVoices();
+    const preferredPrefix = language === "english" ? "en" : "ur";
+    const preferredVoice = voices.find(voice => voice.lang.toLowerCase().startsWith(preferredPrefix));
+
+    if (preferredVoice) {
+        utterance.voice = preferredVoice;
+        utterance.lang = preferredVoice.lang;
+    } else {
+        utterance.lang = language === "english" ? "en-US" : "ur-PK";
+    }
+
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.onstart = () => setVoiceStatus("MR.ZEDD is speaking...", "thinking");
+    utterance.onend = () => {
+        if (voiceChatActive) {
+            setVoiceStatus("Your turn. I am listening...", "listening");
+            startVoiceUtterance();
+        }
+    };
+    utterance.onerror = () => {
+        if (voiceChatActive) {
+            setVoiceStatus("Voice playback unavailable. Listening again...", "listening");
+            startVoiceUtterance();
+        }
+    };
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function stopVoiceSpeaking() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (voiceChatActive && !voiceProcessing) {
+        setVoiceStatus("Listening. Speak when you are ready.", "listening");
+        startVoiceUtterance();
+    }
+}
+
+function releaseVoiceResources() {
+    cancelAnimationFrame(voiceAnimationFrame);
+    voiceAnimationFrame = 0;
+
+    if (voiceRecognition) {
+        try { voiceRecognition.abort(); } catch (error) { }
+        voiceRecognition = null;
+    }
+
+    if (voiceRecorder && voiceRecorder.state !== "inactive") {
+        try { voiceRecorder.stop(); } catch (error) { }
+    }
+
+    if (voiceStream) {
+        voiceStream.getTracks().forEach(track => track.stop());
+        voiceStream = null;
+    }
+
+    if (voiceAudioContext && voiceAudioContext.state !== "closed") {
+        voiceAudioContext.close().catch(() => {});
+    }
+
+    voiceAudioContext = null;
+    voiceAnalyser = null;
+    voiceRecorder = null;
+}
+
+function endVoiceChat() {
+    voiceChatActive = false;
+    voiceProcessing = false;
+    voiceUtteranceId++;
+    busy = false;
+
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    releaseVoiceResources();
+
+    voiceStartButton.disabled = false;
+    voiceStartButton.textContent = "🎙 Start Voice Chat";
+    setVoiceStatus("Voice Chat ended. You can start again anytime.");
 }
 
 
