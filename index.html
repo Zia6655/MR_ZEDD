@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -406,6 +407,41 @@ button {
     font-size: 12px;
 }
 
+/* NEW IMAGE GENERATION SUGGESTION */
+
+.image-suggestion {
+    grid-column: 1 / -1;
+    background: linear-gradient(
+        120deg,
+        var(--panel),
+        color-mix(in srgb,var(--panel) 75%,var(--accent) 25%),
+        var(--panel2)
+    );
+    border-color: color-mix(in srgb,var(--accent) 45%,var(--border));
+}
+
+.image-suggestion:hover {
+    border-color: var(--accent2);
+    box-shadow: 0 8px 25px var(--glow);
+}
+
+.image-suggestion strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.new-tag {
+    display: inline-block;
+    padding: 3px 7px;
+    border-radius: 20px;
+    background: rgba(52,211,153,.13);
+    color: #34d399;
+    font-size: 9px;
+    letter-spacing: .5px;
+    font-weight: 700;
+}
+
 .messages {
     max-width: 850px;
     margin: auto;
@@ -542,6 +578,34 @@ button {
 .image-caption {
     color: var(--muted);
     font-size: 12px;
+}
+
+/* IMAGE MODE INDICATOR */
+
+.image-mode-indicator {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 9px;
+    padding: 8px 11px;
+    border: 1px solid var(--accent);
+    border-radius: 9px;
+    color: var(--accent);
+    background: var(--glow);
+    font-size: 12px;
+}
+
+.image-mode-indicator.show {
+    display: flex;
+}
+
+.image-mode-cancel {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 17px;
 }
 
 /* MARKDOWN CONTENT */
@@ -1195,6 +1259,19 @@ textarea::placeholder {
                         <small>Understand difficult topics easily.</small>
                     </button>
 
+                    <!-- NEW FIFTH OPTION: IMAGE GENERATION -->
+
+                    <button
+                        class="suggestion image-suggestion"
+                        onclick="activateImageGeneration()"
+                    >
+                        <strong>
+                            🎨 Create an Image
+                            <span class="new-tag">NEW</span>
+                        </strong>
+                        <small>Turn your imagination into images with AI.</small>
+                    </button>
+
                 </div>
             </div>
 
@@ -1205,6 +1282,19 @@ textarea::placeholder {
         <section class="input-section">
 
             <div class="input-wrap">
+
+                <!-- IMAGE MODE INDICATOR -->
+
+                <div class="image-mode-indicator" id="imageModeIndicator">
+                    <span>🎨</span>
+                    <span>Image Generation Mode Active</span>
+                    <button
+                        type="button"
+                        class="image-mode-cancel"
+                        onclick="deactivateImageGeneration()"
+                        title="Cancel image mode"
+                    >×</button>
+                </div>
 
                 <textarea
                     id="question"
@@ -1255,6 +1345,9 @@ try {
 
 let currentChat = null;
 let busy = false;
+
+// NEW: IMAGE GENERATION MODE STATE
+let imageGenerationMode = false;
 
 let authToken = localStorage.getItem("zeddToken") || "";
 let currentUser = null;
@@ -1474,6 +1567,8 @@ async function logout() {
     messages.innerHTML = "";
     welcome.style.display = "block";
 
+    deactivateImageGeneration();
+
     renderHistory();
     updateAccountUI();
 }
@@ -1675,6 +1770,40 @@ if (localStorage.getItem("zeddTheme") === "light") {
 }
 
 
+/* IMAGE GENERATION MODE CONTROLS */
+
+// Activate image generation mode from the welcome page.
+function activateImageGeneration() {
+
+    imageGenerationMode = true;
+
+    const indicator = document.getElementById("imageModeIndicator");
+
+    indicator.classList.add("show");
+
+    question.placeholder = "Describe the image you want MR.ZEDD to create...";
+
+    question.focus();
+
+    closeSidebar();
+}
+
+
+// Cancel image generation mode.
+function deactivateImageGeneration() {
+
+    imageGenerationMode = false;
+
+    const indicator = document.getElementById("imageModeIndicator");
+
+    if (indicator) {
+        indicator.classList.remove("show");
+    }
+
+    question.placeholder = "Message MR.ZEDD...";
+}
+
+
 /* IMAGE GENERATION SYSTEM */
 
 function isImageGenerationRequest(message) {
@@ -1814,6 +1943,8 @@ function newChat() {
 
     messages.innerHTML = "";
     question.value = "";
+
+    deactivateImageGeneration();
 
     welcome.style.display = "block";
 
@@ -1974,6 +2105,8 @@ function deleteChat(id) {
         messages.innerHTML = "";
         question.value = "";
 
+        deactivateImageGeneration();
+
         welcome.style.display = "block";
     }
 
@@ -1991,6 +2124,8 @@ function loadChat(id) {
     currentChat = id;
 
     messages.innerHTML = "";
+
+    deactivateImageGeneration();
 
     welcome.style.display = "none";
 
@@ -2156,6 +2291,15 @@ async function explore() {
 
     if (!q || busy) return;
 
+    // Remember whether this message was sent through image mode.
+    const shouldGenerateImage =
+        imageGenerationMode || isImageGenerationRequest(q);
+
+    // Turn off image mode after capturing its state.
+    if (imageGenerationMode) {
+        deactivateImageGeneration();
+    }
+
     busy = true;
 
     question.value = "";
@@ -2208,7 +2352,7 @@ async function explore() {
         const content = thinking.querySelector(".message-content");
 
         // IMAGE GENERATION REQUEST
-        if (isImageGenerationRequest(q)) {
+        if (shouldGenerateImage) {
 
             if (!authToken || !currentUser) {
                 throw new Error("Image generation ke liye pehle MR.ZEDD mein login karein.");
