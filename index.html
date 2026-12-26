@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -156,24 +156,6 @@ button {
 .history-item.active {
     background: var(--panel2);
     color: var(--text);
-}
-
-.delete-chat-button {
-    flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 15px;
-    opacity: .65;
-}
-
-.delete-chat-button:hover {
-    color: #ff6b81;
-    background: rgba(255,80,110,.1);
 }
 
 /* RECENT CHAT THREE-DOT MENU */
@@ -354,12 +336,7 @@ button {
 }
 
 .gradient {
-    background: linear-gradient(
-        90deg,
-        #a78bfa,
-        #8b5cf6,
-        #22d3ee
-    );
+    background: linear-gradient(90deg, #a78bfa, #8b5cf6, #22d3ee);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -1818,11 +1795,18 @@ function usePrompt(text) {
 
 
 function closeChatMenus(except = null) {
+
     document.querySelectorAll(".chat-menu.show").forEach(menu => {
+
         if (menu !== except) {
+
             menu.classList.remove("show");
+
             const button = menu.parentElement.querySelector(".chat-menu-button");
-            if (button) button.setAttribute("aria-expanded", "false");
+
+            if (button) {
+                button.setAttribute("aria-expanded", "false");
+            }
         }
     });
 }
@@ -1841,96 +1825,141 @@ function renderHistory() {
     orderedChats.forEach(chat => {
 
         const row = document.createElement("div");
+
         row.className = "history-row" + (chat.pinned ? " pinned" : "");
 
         const item = document.createElement("button");
 
         item.type = "button";
+
         item.className = "history-item" +
             (chat.id === currentChat ? " active" : "");
 
         item.textContent = (chat.pinned ? "📌 " : "") + chat.title;
+
         item.title = chat.title;
 
         item.onclick = () => loadChat(chat.id);
 
         const menuWrap = document.createElement("div");
+
         menuWrap.className = "chat-menu-wrap";
 
         const menuButton = document.createElement("button");
+
         menuButton.type = "button";
         menuButton.className = "chat-menu-button";
         menuButton.textContent = "⋯";
         menuButton.title = "Chat options";
+
         menuButton.setAttribute("aria-label", "Options for " + chat.title);
         menuButton.setAttribute("aria-expanded", "false");
 
         const menu = document.createElement("div");
+
         menu.className = "chat-menu";
 
+        /* PIN / UNPIN OPTION */
+
         const pinOption = document.createElement("button");
+
         pinOption.type = "button";
         pinOption.className = "chat-menu-option";
 
         const pinIcon = document.createElement("span");
+
         pinIcon.className = "menu-icon";
         pinIcon.textContent = chat.pinned ? "📍" : "📌";
 
         const pinText = document.createElement("span");
+
         pinText.textContent = chat.pinned ? "Unpin" : "Pin";
 
         pinOption.append(pinIcon, pinText);
+
         pinOption.onclick = e => {
+
             e.stopPropagation();
+
             chat.pinned = !chat.pinned;
+
             menu.classList.remove("show");
+
             menuButton.setAttribute("aria-expanded", "false");
+
             saveChats();
+
             renderHistory();
         };
 
+
+        /* DELETE OPTION */
+
         const deleteOption = document.createElement("button");
+
         deleteOption.type = "button";
         deleteOption.className = "chat-menu-option delete-option";
 
         const deleteIcon = document.createElement("span");
+
         deleteIcon.className = "menu-icon";
         deleteIcon.textContent = "🗑";
 
         const deleteText = document.createElement("span");
+
         deleteText.textContent = "Delete";
 
         deleteOption.append(deleteIcon, deleteText);
+
         deleteOption.onclick = e => {
+
             e.stopPropagation();
+
             menu.classList.remove("show");
+
             menuButton.setAttribute("aria-expanded", "false");
+
             deleteChat(chat.id);
         };
 
+
         menu.append(pinOption, deleteOption);
 
+
+        /* THREE-DOT BUTTON */
+
         menuButton.onclick = e => {
+
             e.stopPropagation();
+
             const willOpen = !menu.classList.contains("show");
+
             closeChatMenus(menu);
+
             menu.classList.toggle("show", willOpen);
+
             menuButton.setAttribute("aria-expanded", String(willOpen));
         };
 
+
         menuWrap.append(menuButton, menu);
+
         row.append(item, menuWrap);
+
         history.appendChild(row);
     });
 }
 
 
 document.addEventListener("click", event => {
+
     if (!event.target.closest(".chat-menu-wrap")) {
         closeChatMenus();
     }
 });
 
+
+/* DELETE CHAT WITH CONFIRMATION */
 
 function deleteChat(id) {
 
@@ -1939,7 +1968,9 @@ function deleteChat(id) {
     if (!chat) return;
 
     if (busy && id === currentChat) {
+
         alert("Please wait until MR.ZEDD finishes responding.");
+
         return;
     }
 
@@ -1962,6 +1993,7 @@ function deleteChat(id) {
     }
 
     saveChats();
+
     renderHistory();
 }
 
@@ -2162,7 +2194,9 @@ async function explore() {
     const chat = chats.find(c => c.id === currentChat);
 
     if (!chat) {
+
         busy = false;
+
         return;
     }
 
@@ -2179,6 +2213,7 @@ async function explore() {
         "message-content thinking";
 
     sendButton.disabled = true;
+
     sendButton.textContent = "Thinking...";
 
     renderHistory();
@@ -2191,10 +2226,12 @@ async function explore() {
 
         const content = thinking.querySelector(".message-content");
 
-        // IMAGE GENERATION REQUEST
+        /* IMAGE GENERATION REQUEST */
+
         if (isImageGenerationRequest(q)) {
 
             if (!authToken || !currentUser) {
+
                 throw new Error("Image generation ke liye pehle MR.ZEDD mein login karein.");
             }
 
@@ -2215,6 +2252,7 @@ async function explore() {
             });
 
             if (!result.success || !result.image) {
+
                 throw new Error(
                     result.error || "Image generation failed."
                 );
@@ -2235,7 +2273,7 @@ async function explore() {
 
         } else {
 
-            // NORMAL GEMINI CHAT
+            /* NORMAL GEMINI CHAT */
 
             const history = chat.messages.slice(-30);
 
@@ -2281,6 +2319,7 @@ async function explore() {
         const content = thinking.querySelector(".message-content");
 
         content.className = "message-content";
+
         content.textContent = errorText;
 
         chat.messages.push({
@@ -2339,8 +2378,3 @@ checkExistingSession();
 
 </body>
 </html>
-Context window full
-Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
-
-
-
