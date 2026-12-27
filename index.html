@@ -1093,59 +1093,28 @@ textarea::placeholder {
 .voice-chat-content {
     flex: 1;
     min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 18px;
-    padding: 20px 24px;
-    overflow: hidden;
-}
-
-.voice-conversation-column {
-    min-width: 0;
-    min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: var(--sidebar);
+    padding: 18px 24px;
 }
-
-.voice-column-heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 58px;
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 850;
-    letter-spacing: .35px;
-}
-
-.voice-column-heading .voice-column-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--accent2);
-}
-
-.voice-user-column .voice-column-dot { background: #38bdf8; }
 
 .voice-message-list {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 22px;
+    padding: 18px 12px;
     overflow-y: auto;
     scroll-behavior: smooth;
 }
 
 .voice-message {
-    max-width: min(92%, 760px);
+    max-width: min(82%, 760px);
     padding: 14px 17px;
     border: 1px solid var(--border);
     border-radius: 17px;
@@ -1157,70 +1126,20 @@ textarea::placeholder {
     box-shadow: 0 5px 18px rgba(0,0,0,.06);
 }
 
-.voice-message-body {
-    display: block;
-    overflow-wrap: anywhere;
-}
-
+.voice-message-body { display: block; overflow-wrap: anywhere; }
 .voice-message-body p { margin: 0 0 10px; }
 .voice-message-body p:last-child { margin-bottom: 0; }
 .voice-message-body pre { max-width: 100%; overflow-x: auto; padding: 12px; border-radius: 10px; background: var(--bg); }
 .voice-message-body code { overflow-wrap: anywhere; }
 .voice-message-body ul, .voice-message-body ol { padding-left: 22px; margin: 8px 0; }
-
-.voice-ai-message {
-    align-self: flex-start;
-    border-top-left-radius: 5px;
-    background: var(--panel);
-}
-
-.voice-user-message {
-    align-self: flex-end;
-    border-top-right-radius: 5px;
-    background: linear-gradient(135deg,rgba(124,58,237,.16),rgba(59,130,246,.12));
-    border-color: rgba(139,92,246,.28);
-}
-
-.voice-live-message {
-    opacity: .78;
-    border-style: dashed;
-}
-
-.voice-message-meta {
-    display: block;
-    margin-bottom: 5px;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .8px;
-    text-transform: uppercase;
-}
-
-.voice-empty-state {
-    margin: auto;
-    max-width: 320px;
-    padding: 28px 18px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.8;
-    text-align: center;
-}
-
-.voice-empty-icon {
-    display: block;
-    margin-bottom: 12px;
-    font-size: 30px;
-}
-
-.voice-transcript-text:empty::before {
-    content: "Aap bolna shuru karein, aapki baat yahan likhi jayegi...";
-    color: var(--muted);
-}
-
-.voice-transcript-text {
-    min-height: 0;
-}
-
+.voice-ai-message { align-self: flex-start; border-top-left-radius: 5px; background: var(--panel); }
+.voice-user-message { align-self: flex-end; border-top-right-radius: 5px; background: linear-gradient(135deg,rgba(124,58,237,.16),rgba(59,130,246,.12)); border-color: rgba(139,92,246,.28); }
+.voice-live-message { opacity: .82; border-style: dashed; }
+.voice-message-meta { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+.voice-empty-state { margin: auto; max-width: 440px; padding: 28px 18px; color: var(--muted); font-size: 13px; line-height: 1.8; text-align: center; }
+.voice-empty-icon { display: block; margin-bottom: 12px; font-size: 30px; }
+.voice-transcript-text:empty::before { content: "Aap bolna shuru karein, aapki baat yahan likhi jayegi..."; color: var(--muted); }
+.voice-transcript-text { min-height: 0; }
 .voice-reply-text { display: none; }
 
 .voice-controls {
@@ -1451,11 +1370,9 @@ textarea::placeholder {
     .voice-header-tools { gap: 6px; }
     .voice-language-row label { display: none; }
     .voice-language-select { min-width: 112px; max-width: 125px; padding: 9px 7px; font-size: 11px; }
-    .voice-chat-content { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 10px; }
-    .voice-conversation-column { border-radius: 14px; }
-    .voice-column-heading { min-height: 42px; padding: 9px 12px; font-size: 11px; }
-    .voice-message-list { gap: 10px; padding: 12px; }
-    .voice-message { max-width: 96%; padding: 10px 12px; font-size: 12px; line-height: 1.65; }
+    .voice-chat-content { padding: 8px; }
+    .voice-message-list { gap: 12px; padding: 12px 4px; }
+    .voice-message { max-width: 92%; padding: 11px 13px; font-size: 13px; line-height: 1.7; }
     .voice-controls { gap: 8px; padding: 10px; }
     .voice-main-button { min-width: 145px; padding: 11px 14px; font-size: 12px; }
     .voice-secondary-button { padding: 10px 11px; font-size: 10px; }
@@ -1562,20 +1479,9 @@ textarea::placeholder {
         </div>
 
         <main class="voice-chat-content">
-            <section class="voice-conversation-column voice-ai-column">
-                <div class="voice-column-heading"><span class="voice-column-dot"></span> MR.ZEDD · AI RESPONSE</div>
-                <div class="voice-message-list" id="voiceAiMessages" aria-live="polite">
-                    <div class="voice-empty-state"><span class="voice-empty-icon">✦</span>MR.ZEDD ke jawab is column mein nazar aayenge.</div>
-                </div>
-            </section>
-
-            <section class="voice-conversation-column voice-user-column">
-                <div class="voice-column-heading"><span class="voice-column-dot"></span> YOU · LIVE TRANSCRIPTION</div>
-                <div class="voice-message-list" id="voiceUserMessages" aria-live="polite">
-                    <div class="voice-empty-state"><span class="voice-empty-icon">🎙</span>Aapki boli hui baat yahan live text ki shakal mein show hogi.</div>
-                    <div class="voice-message voice-user-message voice-live-message" id="voiceTranscript" aria-live="polite"><span class="voice-message-meta">LIVE TRANSCRIPTION</span><span id="voiceTranscriptText"></span></div>
-                </div>
-            </section>
+            <div class="voice-message-list" id="voiceConversationMessages" aria-live="polite">
+                <div class="voice-empty-state"><span class="voice-empty-icon">🎙</span>Voice Chat shuru karein. Aapke messages right side aur MR.ZEDD ke replies left side par normal chat ki tarah nazar aayenge.</div>
+            </div>
         </main>
 
         <div class="voice-reply-text" id="voiceReply" aria-live="polite"></div>
@@ -1585,7 +1491,7 @@ textarea::placeholder {
             <button class="voice-secondary-button" id="voiceStopSpeakingButton" type="button" onclick="stopVoiceSpeaking()">Stop Speaking</button>
             <button class="voice-secondary-button" id="voiceEndButton" type="button" onclick="endVoiceChat()">End Session</button>
         </div>
-        <div class="voice-note">Microphone audio is used to transcribe your speech. Your spoken words and MR.ZEDD replies remain visible in separate columns.</div>
+        <div class="voice-note">Microphone audio is used to transcribe your speech. Aapke messages right side aur MR.ZEDD ke replies left side par chat ki tarah nazar aayenge.</div>
     </div>
 </section>
 
@@ -2914,10 +2820,9 @@ const voiceOverlay = document.getElementById("voiceChatOverlay");
 const voiceLanguageSelect = document.getElementById("voiceLanguage");
 const voiceStatus = document.getElementById("voiceStatus");
 const voiceStatusText = document.getElementById("voiceStatusText");
-const voiceTranscript = document.getElementById("voiceTranscriptText");
-const voiceTranscriptBubble = document.getElementById("voiceTranscript");
-const voiceUserMessages = document.getElementById("voiceUserMessages");
-const voiceAiMessages = document.getElementById("voiceAiMessages");
+let voiceTranscript = document.createElement("span");
+let voiceTranscriptBubble = null;
+const voiceConversationMessages = document.getElementById("voiceConversationMessages");
 const voiceReply = document.getElementById("voiceReply");
 const voiceStartButton = document.getElementById("voiceStartButton");
 
@@ -2945,11 +2850,9 @@ function openVoiceChat() {
     voiceOverlay.classList.add("show");
     document.body.style.overflow = "hidden";
     voiceReply.textContent = "";
-    voiceTranscript.textContent = "";
-    voiceTranscriptBubble.style.display = "flex";
-    voiceUserMessages.innerHTML = '<div class="voice-empty-state"><span class="voice-empty-icon">🎙</span>Aapki boli hui baat yahan live text ki shakal mein show hogi.</div>';
-    voiceUserMessages.appendChild(voiceTranscriptBubble);
-    voiceAiMessages.innerHTML = '<div class="voice-empty-state"><span class="voice-empty-icon">✦</span>MR.ZEDD ke jawab is column mein nazar aayenge.</div>';
+    voiceConversationMessages.innerHTML = '<div class="voice-empty-state"><span class="voice-empty-icon">🎙</span>Voice Chat shuru karein. Aapke messages right side aur MR.ZEDD ke replies left side par nazar aayenge.</div>';
+    voiceTranscriptBubble = null;
+    voiceTranscript = document.createElement("span");
     setVoiceStatus("Choose a language and press Start Voice Chat.");
     voiceStartButton.disabled = false;
     voiceStartButton.textContent = "🎙 Start Voice Chat";
@@ -2961,18 +2864,18 @@ function closeVoiceChat() {
     document.body.style.overflow = "";
 }
 
-function addVoiceConversationMessage(role, text) {
-    const target = role === "user" ? voiceUserMessages : voiceAiMessages;
-    const empty = target.querySelector(".voice-empty-state");
+function removeVoiceEmptyState() {
+    const empty = voiceConversationMessages.querySelector(".voice-empty-state");
     if (empty) empty.remove();
+}
 
+function addVoiceConversationMessage(role, text) {
+    removeVoiceEmptyState();
     const bubble = document.createElement("div");
     bubble.className = "voice-message " + (role === "user" ? "voice-user-message" : "voice-ai-message");
-
     const meta = document.createElement("span");
     meta.className = "voice-message-meta";
-    meta.textContent = role === "user" ? "YOU" : "MR.ZEDD";
-
+    meta.textContent = role === "user" ? "YOU" : "✦ MR.ZEDD";
     const body = document.createElement("div");
     body.className = "voice-message-body";
     if (role === "ai" && window.marked && window.DOMPurify) {
@@ -2981,15 +2884,41 @@ function addVoiceConversationMessage(role, text) {
         body.textContent = text;
     }
     bubble.append(meta, body);
-    target.appendChild(bubble);
-    target.scrollTop = target.scrollHeight;
+    voiceConversationMessages.appendChild(bubble);
+    voiceConversationMessages.scrollTop = voiceConversationMessages.scrollHeight;
     return bubble;
 }
 
 function showLiveVoiceTranscript(text) {
-    voiceTranscript.textContent = text || "";
-    voiceTranscriptBubble.style.display = text ? "block" : "none";
-    voiceUserMessages.scrollTop = voiceUserMessages.scrollHeight;
+    if (!voiceTranscriptBubble && text) {
+        removeVoiceEmptyState();
+        voiceTranscript = document.createElement("span");
+        voiceTranscriptBubble = document.createElement("div");
+        voiceTranscriptBubble.className = "voice-message voice-user-message voice-live-message";
+        const meta = document.createElement("span");
+        meta.className = "voice-message-meta";
+        meta.textContent = "YOU · LISTENING";
+        voiceTranscriptBubble.append(meta, voiceTranscript);
+        voiceConversationMessages.appendChild(voiceTranscriptBubble);
+    }
+    if (voiceTranscriptBubble) {
+        voiceTranscript.textContent = text || "";
+        voiceTranscriptBubble.style.display = text ? "block" : "none";
+        voiceConversationMessages.scrollTop = voiceConversationMessages.scrollHeight;
+    }
+}
+
+function finalizeLiveVoiceTranscript(text) {
+    if (voiceTranscriptBubble && voiceTranscript.textContent.trim()) {
+        voiceTranscript.textContent = text;
+        voiceTranscriptBubble.classList.remove("voice-live-message");
+        const meta = voiceTranscriptBubble.querySelector(".voice-message-meta");
+        if (meta) meta.textContent = "YOU";
+        voiceTranscriptBubble = null;
+        voiceConversationMessages.scrollTop = voiceConversationMessages.scrollHeight;
+    } else {
+        addVoiceConversationMessage("user", text);
+    }
 }
 
 function selectedVoiceLanguage() {
@@ -3103,8 +3032,6 @@ function startVoiceUtterance() {
     voiceRecognitionInterim = "";
     voiceSpeechDetected = false;
     voiceSilenceStarted = 0;
-    showLiveVoiceTranscript("");
-
     const preferredMime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
         .find(type => MediaRecorder.isTypeSupported(type));
 
@@ -3238,8 +3165,7 @@ async function processVoiceUtterance(blob, utteranceId) {
             return;
         }
 
-        showLiveVoiceTranscript("");
-        addVoiceConversationMessage("user", transcript);
+        finalizeLiveVoiceTranscript(transcript);
         setVoiceStatus("MR.ZEDD is preparing your reply...", "thinking");
         await sendVoiceMessage(transcript);
 
