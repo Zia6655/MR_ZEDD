@@ -3252,48 +3252,238 @@ async function sendVoiceMessage(transcript) {
     }
 }
 
-function speakVoiceReply(text) {
+let voiceSpeechRunId = 0;
+
+function cleanTextForSpeech(text) {
+    let clean = String(text || "");
+
+    clean = clean
+        .replace(/```[\s\S]*?```/g, " I have included the code in the chat. ")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+        .replace(/^\s*[-*+]\s+/gm, "")
+        .replace(/^\s*\d+[.)]\s+/gm, "")
+        .replace(/[*_~]{1,3}/g, "")
+        .replace(/\|/g, " ")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+    return clean;
+}
+
+function splitSpeechIntoChunks(text) {
+    const normalized = cleanTextForSpeech(text);
+    if (!normalized) return [];
+
+    const paragraphs = normalized
+        .split(/\n+/)
+        .map(part => part.trim())
+        .filter(Boolean);
+
+    const chunks = [];
+
+    for (const paragraph of paragraphs) {
+        const sentences = paragraph.match(/[^.!?۔؟]+[.!?۔؟]+|[^.!?۔؟]+$/gu) || [paragraph];
+
+        for (const sentence of sentences) {
+            const part = sentence.trim();
+            if (!part) continue;
+
+            if (part.length <= 190) {
+                chunks.push(part);
+                continue;
+            }
+
+            const words = part.split(/\s+/);
+            let current = "";
+
+            for (const word of words) {
+                const candidate = current ? current + " " + word : word;
+                if (candidate.length > 170 && current) {
+                    chunks.push(current);
+                    current = word;
+                } else {
+                    current = candidate;
+                }
+            }
+
+            if (current) chunks.push(current);
+        }
+    }
+
+    return chunks;
+}
+
+function getSpeechLanguageForText(text) {
+    if (/[\u0600-\u06FF]/.test(text)) return "urdu";
+
+    if (selectedVoiceLanguage() === "roman-urdu") return "roman-urdu";
+    if (selectedVoiceLanguage() === "english") return "english";
+
+    const latinWords = (text.match(/[A-Za-z]/g) || []).length;
+    const totalLetters = (text.match(/[A-Za-z\u0600-\u06FF]/g) || []).length;
+
+    if (totalLetters && latinWords / totalLetters > 0.65) {
+        return "roman-urdu";
+    }
+
+    return "urdu";
+}
+
+function chooseNaturalSpeechVoice(language, voices) {
+    const normalized = voice => String(voice.lang || "").toLowerCase();
+    const name = voice => String(voice.name || "").toLowerCase();
+
+    const scoreVoice = voice => {
+        const lang = normalized(voice);
+        const voiceName = name(voice);
+        let score = 0;
+
+        if (language === "english") {
+            if (lang.startsWith("en-us")) score += 40;
+            else if (lang.startsWith("en-gb")) score += 35;
+            else if (lang.startsWith("en-in")) score += 32;
+            else if (lang.startsWith("en")) score += 20;
+        } else if (language === "roman-urdu") {
+            if (lang.startsWith("en-in")) score += 50;
+            else if (lang.startsWith("en-pk")) score += 48;
+            else if (lang.startsWith("ur")) score += 45;
+            else if (lang.startsWith("hi-in")) score += 38;
+            else if (lang.startsWith("en")) score += 18;
+        } else {
+            if (lang.startsWith("ur-pk")) score += 60;
+            else if (lang.startsWith("ur")) score += 55;
+            else if (lang.startsWith("hi-in")) score += 35;
+            else if (lang.startsWith("en-in")) score += 18;
+            else if (lang.startsWith("en")) score += 5;
+        }
+
+        if (/neural|natural|online|google|microsoft/i.test(voiceName)) score += 15;
+        if (/robot|compact|espeak/i.test(voiceName)) score -= 25;
+        if (voice.default) score += 2;
+
+        return score;
+    };
+
+    return voices
+        .map(voice => ({ voice, score: scoreVoice(voice) }))
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)[0]?.voice || null;
+}
+
+function waitForSpeechVoices() {
+    return new Promise(resolve => {
+        if (!("speechSynthesis" in window)) {
+            resolve([]);
+            return;
+        }
+
+        const current = window.speechSynthesis.getVoices();
+        if (current.length) {
+            resolve(current);
+            return;
+        }
+
+        let finished = false;
+        const complete = () => {
+            if (finished) return;
+            finished = true;
+            window.speechSynthesis.removeEventListener?.("voiceschanged", complete);
+            resolve(window.speechSynthesis.getVoices());
+        };
+
+        window.speechSynthesis.addEventListener?.("voiceschanged", complete);
+        setTimeout(complete, 1200);
+    });
+}
+
+async function speakVoiceReply(text) {
     if (!("speechSynthesis" in window)) {
         setVoiceStatus("Your browser does not support spoken replies. Text reply is ready.");
         if (voiceChatActive) setTimeout(startVoiceUtterance, 1500);
         return;
     }
 
+    const runId = ++voiceSpeechRunId;
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    const language = selectedVoiceLanguage();
-    const voices = window.speechSynthesis.getVoices();
-    const preferredPrefix = language === "english" ? "en" : "ur";
-    const preferredVoice = voices.find(voice => voice.lang.toLowerCase().startsWith(preferredPrefix));
-
-    if (preferredVoice) {
-        utterance.voice = preferredVoice;
-        utterance.lang = preferredVoice.lang;
-    } else {
-        utterance.lang = language === "english" ? "en-US" : "ur-PK";
+    const chunks = splitSpeechIntoChunks(text);
+    if (!chunks.length) {
+        if (voiceChatActive) setTimeout(startVoiceUtterance, 500);
+        return;
     }
 
-    utterance.rate = 1;
-    utterance.pitch = 1;
-    utterance.onstart = () => setVoiceStatus("MR.ZEDD is speaking...", "thinking");
-    utterance.onend = () => {
-        if (voiceChatActive) {
+    const voices = await waitForSpeechVoices();
+    if (runId !== voiceSpeechRunId || !voiceChatActive) return;
+
+    let chunkIndex = 0;
+    let failed = false;
+
+    const speakNext = () => {
+        if (runId !== voiceSpeechRunId || !voiceChatActive) return;
+
+        if (chunkIndex >= chunks.length) {
             setVoiceStatus("Your turn. I am listening...", "listening");
             startVoiceUtterance();
+            return;
         }
-    };
-    utterance.onerror = () => {
-        if (voiceChatActive) {
-            setVoiceStatus("Voice playback unavailable. Listening again...", "listening");
-            startVoiceUtterance();
+
+        const chunk = chunks[chunkIndex++];
+        const language = getSpeechLanguageForText(chunk);
+        const selectedVoice = chooseNaturalSpeechVoice(language, voices);
+        const utterance = new SpeechSynthesisUtterance(chunk);
+
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+            utterance.lang = selectedVoice.lang;
+        } else if (language === "english") {
+            utterance.lang = "en-US";
+        } else if (language === "roman-urdu") {
+            utterance.lang = "en-IN";
+        } else {
+            utterance.lang = "ur-PK";
         }
+
+        utterance.rate = language === "english" ? 0.94 : 0.88;
+        utterance.pitch = 1.02;
+        utterance.volume = 1;
+
+        utterance.onstart = () => {
+            if (runId === voiceSpeechRunId) {
+                setVoiceStatus("MR.ZEDD is speaking...", "thinking");
+            }
+        };
+
+        utterance.onend = () => {
+            if (runId !== voiceSpeechRunId || !voiceChatActive) return;
+            const hasMore = chunkIndex < chunks.length;
+            setTimeout(speakNext, hasMore ? 180 : 80);
+        };
+
+        utterance.onerror = event => {
+            if (runId !== voiceSpeechRunId || !voiceChatActive) return;
+            if (event.error === "canceled" || event.error === "interrupted") return;
+
+            if (!failed) {
+                failed = true;
+                console.warn("Speech synthesis error:", event.error);
+            }
+
+            setTimeout(speakNext, 120);
+        };
+
+        window.speechSynthesis.speak(utterance);
     };
 
-    window.speechSynthesis.speak(utterance);
+    speakNext();
 }
 
 function stopVoiceSpeaking() {
+    voiceSpeechRunId++;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (voiceChatActive && !voiceProcessing) {
         setVoiceStatus("Listening. Speak when you are ready.", "listening");
@@ -3329,6 +3519,7 @@ function releaseVoiceResources() {
 }
 
 function endVoiceChat() {
+    voiceSpeechRunId++;
     voiceChatActive = false;
     voiceProcessing = false;
     voiceUtteranceId++;
