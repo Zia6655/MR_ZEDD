@@ -3335,7 +3335,7 @@ function getSpeechLanguageForText(text) {
 }
 
 function chooseNaturalSpeechVoice(language, voices) {
-    const normalized = voice => String(voice.lang || "").toLowerCase();
+    const normalized = voice => String(voice.lang || "").toLowerCase().replace("_", "-");
     const name = voice => String(voice.name || "").toLowerCase();
 
     const scoreVoice = voice => {
@@ -3344,26 +3344,33 @@ function chooseNaturalSpeechVoice(language, voices) {
         let score = 0;
 
         if (language === "english") {
-            if (lang.startsWith("en-us")) score += 40;
-            else if (lang.startsWith("en-gb")) score += 35;
-            else if (lang.startsWith("en-in")) score += 32;
-            else if (lang.startsWith("en")) score += 20;
+            if (lang.startsWith("en-us")) score += 55;
+            else if (lang.startsWith("en-gb")) score += 48;
+            else if (lang.startsWith("en-in")) score += 42;
+            else if (lang.startsWith("en")) score += 30;
         } else if (language === "roman-urdu") {
-            if (lang.startsWith("en-in")) score += 50;
-            else if (lang.startsWith("en-pk")) score += 48;
-            else if (lang.startsWith("ur")) score += 45;
-            else if (lang.startsWith("hi-in")) score += 38;
-            else if (lang.startsWith("en")) score += 18;
+            if (lang.startsWith("en-in")) score += 58;
+            else if (lang.startsWith("en-pk")) score += 56;
+            else if (lang.startsWith("ur-pk")) score += 54;
+            else if (lang.startsWith("ur")) score += 48;
+            else if (lang.startsWith("hi-in")) score += 42;
+            else if (lang.startsWith("en")) score += 22;
         } else {
-            if (lang.startsWith("ur-pk")) score += 60;
-            else if (lang.startsWith("ur")) score += 55;
+            if (lang.startsWith("ur-pk")) score += 75;
+            else if (lang.startsWith("ur")) score += 68;
             else if (lang.startsWith("hi-in")) score += 35;
             else if (lang.startsWith("en-in")) score += 18;
             else if (lang.startsWith("en")) score += 5;
         }
 
-        if (/neural|natural|online|google|microsoft/i.test(voiceName)) score += 15;
-        if (/robot|compact|espeak/i.test(voiceName)) score -= 25;
+        if (/online.*natural|natural.*online/i.test(voiceName)) score += 42;
+        else if (/neural|natural/i.test(voiceName)) score += 32;
+        else if (/microsoft.*online|google.*( हिन्दी|hindi|urdu|english)/i.test(voiceName)) score += 24;
+        else if (/microsoft|google/i.test(voiceName)) score += 12;
+
+        if (voice.localService === false) score += 18;
+        if (/robot|compact|espeak/i.test(voiceName)) score -= 35;
+        if (/desktop|legacy/i.test(voiceName)) score -= 8;
         if (voice.default) score += 2;
 
         return score;
@@ -3397,7 +3404,7 @@ function waitForSpeechVoices() {
         };
 
         window.speechSynthesis.addEventListener?.("voiceschanged", complete);
-        setTimeout(complete, 1200);
+        setTimeout(complete, 2200);
     });
 }
 
@@ -3439,7 +3446,10 @@ async function speakVoiceReply(text) {
 
         if (selectedVoice) {
             utterance.voice = selectedVoice;
-            utterance.lang = selectedVoice.lang;
+            utterance.lang = selectedVoice.lang || (
+                language === "english" ? "en-US" :
+                language === "roman-urdu" ? "en-IN" : "ur-PK"
+            );
         } else if (language === "english") {
             utterance.lang = "en-US";
         } else if (language === "roman-urdu") {
@@ -3448,8 +3458,8 @@ async function speakVoiceReply(text) {
             utterance.lang = "ur-PK";
         }
 
-        utterance.rate = language === "english" ? 0.94 : 0.88;
-        utterance.pitch = 1.02;
+        utterance.rate = language === "english" ? 0.93 : 0.86;
+        utterance.pitch = 1.0;
         utterance.volume = 1;
 
         utterance.onstart = () => {
