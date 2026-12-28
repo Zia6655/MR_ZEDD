@@ -1463,11 +1463,9 @@ textarea::placeholder {
             </div>
             <div class="voice-header-tools">
                 <div class="voice-language-row">
-                    <label for="voiceLanguage">LANGUAGE</label>
-                    <select class="voice-language-select" id="voiceLanguage">
-                        <option value="urdu">اردو (Urdu)</option>
-                        <option value="roman-urdu">Roman Urdu</option>
-                        <option value="english">English</option>
+                    <label for="voiceLanguage">VOICE LANGUAGE</label>
+                    <select class="voice-language-select" id="voiceLanguage" aria-label="Voice language">
+                        <option value="roman-urdu" selected>Roman Urdu</option>
                     </select>
                 </div>
             </div>
@@ -2938,15 +2936,75 @@ function finalizeLiveVoiceTranscript(text) {
 }
 
 function selectedVoiceLanguage() {
-    return voiceLanguageSelect.value;
+    return "roman-urdu";
 }
 
 function recognitionLocale() {
-    return selectedVoiceLanguage() === "english" ? "en-US" : "ur-PK";
+    return "ur-PK";
 }
 
 function speechLocale() {
-    return selectedVoiceLanguage() === "english" ? "en-US" : "ur-PK";
+    return "en-IN";
+}
+
+function urduScriptToRoman(text) {
+    const replacements = [
+        [/آ/g, "aa"], [/اَ/g, "a"], [/آئ/g, "aai"], [/بھ/g, "bh"], [/پھ/g, "ph"], [/تھ/g, "th"], [/ٹھ/g, "th"], [/جھ/g, "jh"], [/چھ/g, "chh"], [/دھ/g, "dh"], [/ڈھ/g, "dh"], [/ڑھ/g, "rh"], [/کھ/g, "kh"], [/گھ/g, "gh"], [/ش/g, "sh"], [/چ/g, "ch"], [/خ/g, "kh"], [/غ/g, "gh"], [/ژ/g, "zh"], [/ث/g, "s"], [/ص/g, "s"], [/س/g, "s"], [/ذ/g, "z"], [/ز/g, "z"], [/ض/g, "z"], [/ظ/g, "z"], [/ط/g, "t"], [/ت/g, "t"], [/ٹ/g, "t"], [/د/g, "d"], [/ڈ/g, "d"], [/ر/g, "r"], [/ڑ/g, "r"], [/نْ/g, "n"], [/ں/g, "n"], [/ن/g, "n"], [/م/g, "m"], [/ب/g, "b"], [/پ/g, "p"], [/ف/g, "f"], [/و/g, "o"], [/ؤ/g, "o"], [/ہ/g, "h"], [/ھ/g, "h"], [/ح/g, "h"], [/ع/g, ""], [/ء/g, ""], [/ئ/g, "i"], [/ی/g, "i"], [/ے/g, "e"], [/ج/g, "j"], [/ک/g, "k"], [/گ/g, "g"], [/ل/g, "l"], [/ق/g, "q"], [/ا/g, "a"], [/َ/g, "a"], [/ِ/g, "i"], [/ُ/g, "u"], [/ٰ/g, "a"], [/ّ/g, ""], [/ْ/g, ""]
+    ];
+    let output = String(text || "");
+    for (const [pattern, value] of replacements) output = output.replace(pattern, value);
+    return output.replace(/[\u0600-\u06FF]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function toRomanUrdu(text) {
+    const source = String(text || "").trim();
+    if (!source) return "";
+    const converted = /[\u0600-\u06FF]/.test(source) ? urduScriptToRoman(source) : source;
+    const wordMap = {
+        "آپ": "aap", "آپکا": "aapka", "آپکی": "aapki", "آپکے": "aapke",
+        "کیسے": "kaise", "کیسا": "kaisa", "کیسی": "kaisi", "ہیں": "hain",
+        "ہے": "hai", "ہو": "ho", "ہوں": "hoon", "کیا": "kya", "کی": "ki",
+        "کے": "ke", "کا": "ka", "میں": "mein", "ہم": "hum", "تم": "tum",
+        "آپکو": "aapko", "مجھے": "mujhe", "میرا": "mera", "میری": "meri",
+        "میرے": "mere", "بتائیں": "batayein", "بتاؤ": "batao", "بتائیں": "batayein",
+        "اچھا": "achha", "بہت": "bohat", "شکریہ": "shukriya", "کیونکہ": "kyunke",
+        "اور": "aur", "لیکن": "lekin", "اگر": "agar", "نہیں": "nahi",
+        "جی": "jee", "السلام": "assalam", "علیکم": "alaikum", "آج": "aaj",
+        "کل": "kal", "کب": "kab", "کہاں": "kahan", "کیوں": "kyun",
+        "کون": "kaun", "کبھی": "kabhi", "سائنس": "science", "ٹیکنالوجی": "technology"
+    };
+    const tokens = converted.split(/(\s+|[,.!?;:]+)/);
+    const normalized = tokens.map(token => wordMap[token] || token).join("");
+    return normalized
+        .replace(/\s+([,.!?])/g, "$1")
+        .replace(/([,.!?])(?=\S)/g, "$1 ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+}
+
+function normalizeRomanUrduForSpeech(text) {
+    let spoken = toRomanUrdu(text);
+    const pronunciation = [
+        [/\bMR\s*\.\s*ZEDD\b/gi, "Mister Zed"],
+        [/\bMR\.ZEDD\b/gi, "Mister Zed"],
+        [/\bMRZEDD\b/gi, "Mister Zed"],
+        [/\bAI\b/g, "A I"],
+        [/\bAPI\b/g, "A P I"],
+        [/\bURL\b/g, "U R L"],
+        [/\bHTML\b/g, "H T M L"],
+        [/\bCSS\b/g, "C S S"],
+        [/\bJavaScript\b/gi, "Java Script"],
+        [/\bCloudflare\b/gi, "Cloud Flair"],
+        [/\bGemini\b/gi, "Jemini"],
+        [/\bGitHub\b/gi, "Git Hub"],
+        [/\bvoice\b/gi, "vois"],
+        [/\bquestion\b/gi, "kwes-chun"],
+        [/\banswer\b/gi, "aan-sar"],
+        [/\bscience\b/gi, "sai-yens"],
+        [/\btechnology\b/gi, "tek-nol-ji"]
+    ];
+    for (const [pattern, replacement] of pronunciation) spoken = spoken.replace(pattern, replacement);
+    return spoken;
 }
 
 function setupLiveRecognition() {
@@ -2978,7 +3036,7 @@ function setupLiveRecognition() {
             .filter(Boolean)
             .join(" ");
 
-        if (liveText) showLiveVoiceTranscript(liveText);
+        if (liveText) showLiveVoiceTranscript(toRomanUrdu(liveText));
     };
 
     recognition.onerror = event => {
@@ -3027,7 +3085,7 @@ async function startVoiceChat() {
         voiceChatActive = true;
         voiceStartButton.disabled = true;
         voiceStartButton.textContent = "Listening...";
-        setVoiceStatus("Listening. Speak naturally; MR.ZEDD will detect when you finish.", "listening");
+        setVoiceStatus("Roman Urdu mein baat karein. MR.ZEDD Roman Urdu mein jawab dega.", "listening");
         startVoiceUtterance();
 
     } catch (error) {
@@ -3174,6 +3232,8 @@ async function processVoiceUtterance(blob, utteranceId) {
             transcript = voiceRecognitionFinal.trim();
         }
 
+        transcript = toRomanUrdu(transcript);
+
         if (!transcript) {
             setVoiceStatus("I could not understand that. Please try again.", "listening");
             voiceProcessing = false;
@@ -3228,11 +3288,12 @@ async function sendVoiceMessage(transcript) {
             body: JSON.stringify({
                 message: transcript,
                 history,
-                voiceLanguage: selectedVoiceLanguage()
+                voiceLanguage: "roman-urdu",
+                voiceMode: true
             })
         });
 
-        const reply = response.reply || "No response received.";
+        const reply = toRomanUrdu(response.reply || "No response received.");
         content.className = "message-content";
 
         if (window.marked && window.DOMPurify) {
@@ -3335,19 +3396,7 @@ function splitSpeechIntoChunks(text) {
 }
 
 function getSpeechLanguageForText(text) {
-    if (/[\u0600-\u06FF]/.test(text)) return "urdu";
-
-    if (selectedVoiceLanguage() === "roman-urdu") return "roman-urdu";
-    if (selectedVoiceLanguage() === "english") return "english";
-
-    const latinWords = (text.match(/[A-Za-z]/g) || []).length;
-    const totalLetters = (text.match(/[A-Za-z\u0600-\u06FF]/g) || []).length;
-
-    if (totalLetters && latinWords / totalLetters > 0.65) {
-        return "roman-urdu";
-    }
-
-    return "urdu";
+    return "roman-urdu";
 }
 
 function chooseNaturalSpeechVoice(language, voices) {
@@ -3359,24 +3408,12 @@ function chooseNaturalSpeechVoice(language, voices) {
         const voiceName = name(voice);
         let score = 0;
 
-        if (language === "english") {
-            if (lang.startsWith("en-us")) score += 40;
-            else if (lang.startsWith("en-gb")) score += 35;
-            else if (lang.startsWith("en-in")) score += 32;
-            else if (lang.startsWith("en")) score += 20;
-        } else if (language === "roman-urdu") {
-            if (lang.startsWith("en-in")) score += 50;
-            else if (lang.startsWith("en-pk")) score += 48;
-            else if (lang.startsWith("ur")) score += 45;
-            else if (lang.startsWith("hi-in")) score += 38;
-            else if (lang.startsWith("en")) score += 18;
-        } else {
-            if (lang.startsWith("ur-pk")) score += 60;
-            else if (lang.startsWith("ur")) score += 55;
-            else if (lang.startsWith("hi-in")) score += 35;
-            else if (lang.startsWith("en-in")) score += 18;
-            else if (lang.startsWith("en")) score += 5;
-        }
+        if (lang.startsWith("en-in")) score += 55;
+        else if (lang.startsWith("en-pk")) score += 52;
+        else if (lang.startsWith("hi-in")) score += 40;
+        else if (lang.startsWith("en-us")) score += 25;
+        else if (lang.startsWith("en")) score += 20;
+        else if (lang.startsWith("ur")) score += 8;
 
         if (/neural|natural|online|google|microsoft/i.test(voiceName)) score += 15;
         if (/robot|compact|espeak/i.test(voiceName)) score -= 25;
@@ -3427,7 +3464,7 @@ async function speakVoiceReply(text) {
     const runId = ++voiceSpeechRunId;
     window.speechSynthesis.cancel();
 
-    const chunks = splitSpeechIntoChunks(text);
+    const chunks = splitSpeechIntoChunks(normalizeRomanUrduForSpeech(text));
     if (!chunks.length) {
         if (voiceChatActive) setTimeout(startVoiceUtterance, 500);
         return;
@@ -3456,15 +3493,11 @@ async function speakVoiceReply(text) {
         if (selectedVoice) {
             utterance.voice = selectedVoice;
             utterance.lang = selectedVoice.lang;
-        } else if (language === "english") {
-            utterance.lang = "en-US";
-        } else if (language === "roman-urdu") {
-            utterance.lang = "en-IN";
         } else {
-            utterance.lang = "ur-PK";
+            utterance.lang = "en-IN";
         }
 
-        utterance.rate = language === "english" ? 0.94 : 0.88;
+        utterance.rate = 0.86;
         utterance.pitch = 1.02;
         utterance.volume = 1;
 
