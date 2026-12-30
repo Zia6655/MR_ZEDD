@@ -1678,6 +1678,12 @@ const sendButton = document.getElementById("sendButton");
 
 async function api(path, options = {}) {
 
+    if (!navigator.onLine) {
+        const error = new Error("No active internet connection.");
+        error.isOfflineError = true;
+        throw error;
+    }
+
     const headers = {
         "Content-Type": "application/json",
         ...(options.headers || {})
@@ -1687,20 +1693,45 @@ async function api(path, options = {}) {
         headers.Authorization = "Bearer " + authToken;
     }
 
-    const response = await fetch(API_URL + path, {
-        ...options,
-        headers
-    });
+    let response;
+
+    try {
+        response = await fetch(API_URL + path, {
+            ...options,
+            headers
+        });
+    } catch (cause) {
+        const error = new Error("Unable to connect to MR.ZEDD.");
+        error.isNetworkError = true;
+        error.cause = cause;
+        throw error;
+    }
 
     const data = await response.json().catch(() => ({
         error: "Invalid server response."
     }));
 
     if (!response.ok) {
-        throw new Error(data.error || "Request failed.");
+        const error = new Error(data.error || "Request failed.");
+        error.isApiError = true;
+        error.status = response.status;
+        throw error;
     }
 
     return data;
+}
+
+function getFriendlyErrorMessage(error) {
+
+    if (!navigator.onLine || error?.isOfflineError) {
+        return "No Internet Connection: Your device is not connected to an active internet connection. Please check your internet connection and try again.";
+    }
+
+    if (error?.isNetworkError || error?.isApiError || error instanceof TypeError) {
+        return "Unable to Get Response: Sorry! I couldn't get a response right now. Please try sending your question again.";
+    }
+
+    return error?.message || "Something went wrong. Please try again.";
 }
 
 
@@ -2793,9 +2824,7 @@ async function explore() {
 
         console.error("MR.ZEDD ERROR:", error);
 
-        const errorText =
-            "Error: " + error.message +
-            "\n\nPlease check your Cloudflare Worker and API configuration.";
+        const errorText = getFriendlyErrorMessage(error);
 
         const content = thinking.querySelector(".message-content");
 
@@ -3190,6 +3219,12 @@ function stopCurrentVoiceUtterance() {
 }
 
 async function transcribeVoiceAudio(blob) {
+    if (!navigator.onLine) {
+        const error = new Error("No active internet connection.");
+        error.isOfflineError = true;
+        throw error;
+    }
+
     const form = new FormData();
     const extension = blob.type.includes("ogg") ? "ogg" : "webm";
     form.append("audio", blob, "voice." + extension);
@@ -3198,14 +3233,27 @@ async function transcribeVoiceAudio(blob) {
     const headers = {};
     if (authToken) headers.Authorization = "Bearer " + authToken;
 
-    const response = await fetch(API_URL + "/transcribe", {
-        method: "POST",
-        headers,
-        body: form
-    });
+    let response;
+    try {
+        response = await fetch(API_URL + "/transcribe", {
+            method: "POST",
+            headers,
+            body: form
+        });
+    } catch (cause) {
+        const error = new Error("Unable to connect to MR.ZEDD.");
+        error.isNetworkError = true;
+        error.cause = cause;
+        throw error;
+    }
 
     const data = await response.json().catch(() => ({ error: "Invalid transcription response." }));
-    if (!response.ok) throw new Error(data.error || "Voice transcription failed.");
+    if (!response.ok) {
+        const error = new Error(data.error || "Voice transcription failed.");
+        error.isApiError = true;
+        error.status = response.status;
+        throw error;
+    }
     return String(data.text || "").trim();
 }
 
@@ -3247,7 +3295,7 @@ async function processVoiceUtterance(blob, utteranceId) {
 
     } catch (error) {
         console.error("VOICE TRANSCRIPTION ERROR:", error);
-        setVoiceStatus("Voice error: " + error.message, "thinking");
+        setVoiceStatus(getFriendlyErrorMessage(error).replace("\n", ". "), "thinking");
         voiceProcessing = false;
         if (voiceChatActive) setTimeout(startVoiceUtterance, 1400);
     }
@@ -3317,14 +3365,15 @@ async function sendVoiceMessage(transcript) {
         if (voiceChatActive) speakVoiceReply(reply);
 
     } catch (error) {
+        const friendlyError = getFriendlyErrorMessage(error);
         content.className = "message-content";
-        content.textContent = "Error: " + error.message;
+        content.textContent = friendlyError;
         addCopyButton(thinking);
-        chat.messages.push({ role: "ai", text: "Error: " + error.message });
+        chat.messages.push({ role: "ai", text: friendlyError });
         saveChats();
         voiceProcessing = false;
         busy = false;
-        setVoiceStatus("Could not get a reply: " + error.message, "thinking");
+        setVoiceStatus(friendlyError, "thinking");
         if (voiceChatActive) setTimeout(startVoiceUtterance, 1500);
     }
 }
