@@ -1698,8 +1698,8 @@ async function api(path, options = {}) {
     try {
         response = await fetch(API_URL + path, {
             ...options,
-            headers,
-            cache: "no-store"
+            cache: "no-store",
+            headers
         });
     } catch (cause) {
         const error = new Error("Unable to connect to MR.ZEDD.");
@@ -1712,7 +1712,7 @@ async function api(path, options = {}) {
         error: "Invalid server response."
     }));
 
-    if (!response.ok) {
+    if (!response.ok || data?.error) {
         const error = new Error(data.error || "Request failed.");
         error.isApiError = true;
         error.status = response.status;
@@ -2788,7 +2788,7 @@ async function explore() {
 
             const history = chat.messages
                 .slice(0, -1)
-                .filter(message => !message.isError)
+                .filter(message => !message.isError && String(message.text || "").trim())
                 .slice(-30);
 
             const res = await api("/ask", {
@@ -2799,7 +2799,13 @@ async function explore() {
                 })
             });
 
-            const reply = res.reply || "No response received.";
+            const reply = typeof res.reply === "string" ? res.reply.trim() : "";
+
+            if (!reply) {
+                const error = new Error("MR.ZEDD could not fetch a proper answer. Please type your question again.");
+                error.isInvalidResponse = true;
+                throw error;
+            }
 
             content.className = "message-content";
 
@@ -3337,7 +3343,7 @@ async function sendVoiceMessage(transcript) {
     try {
         const history = chat.messages
             .slice(0, -1)
-            .filter(message => !message.isError)
+            .filter(message => !message.isError && String(message.text || "").trim())
             .slice(-30);
         const response = await api("/ask", {
             method: "POST",
@@ -3349,7 +3355,13 @@ async function sendVoiceMessage(transcript) {
             })
         });
 
-        const reply = toRomanUrdu(response.reply || "No response received.");
+        const rawReply = typeof response.reply === "string" ? response.reply.trim() : "";
+        if (!rawReply) {
+            const error = new Error("MR.ZEDD could not fetch a proper answer. Please type your question again.");
+            error.isInvalidResponse = true;
+            throw error;
+        }
+        const reply = toRomanUrdu(rawReply);
         content.className = "message-content";
 
         if (window.marked && window.DOMPurify) {
