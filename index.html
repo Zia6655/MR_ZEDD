@@ -1698,7 +1698,8 @@ async function api(path, options = {}) {
     try {
         response = await fetch(API_URL + path, {
             ...options,
-            headers
+            headers,
+            cache: "no-store"
         });
     } catch (cause) {
         const error = new Error("Unable to connect to MR.ZEDD.");
@@ -2785,7 +2786,10 @@ async function explore() {
 
             // NORMAL GEMINI CHAT
 
-            const history = chat.messages.slice(-30);
+            const history = chat.messages
+                .slice(0, -1)
+                .filter(message => !message.isError)
+                .slice(-30);
 
             const res = await api("/ask", {
                 method: "POST",
@@ -2833,7 +2837,8 @@ async function explore() {
 
         chat.messages.push({
             role: "ai",
-            text: errorText
+            text: errorText,
+            isError: true
         });
 
         addCopyButton(thinking);
@@ -3330,7 +3335,10 @@ async function sendVoiceMessage(transcript) {
     scrollBottom();
 
     try {
-        const history = chat.messages.slice(-30);
+        const history = chat.messages
+            .slice(0, -1)
+            .filter(message => !message.isError)
+            .slice(-30);
         const response = await api("/ask", {
             method: "POST",
             body: JSON.stringify({
@@ -3369,7 +3377,7 @@ async function sendVoiceMessage(transcript) {
         content.className = "message-content";
         content.textContent = friendlyError;
         addCopyButton(thinking);
-        chat.messages.push({ role: "ai", text: friendlyError });
+        chat.messages.push({ role: "ai", text: friendlyError, isError: true });
         saveChats();
         voiceProcessing = false;
         busy = false;
